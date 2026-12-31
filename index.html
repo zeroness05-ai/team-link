@@ -588,6 +588,26 @@ input[type=range].slider::-moz-range-thumb{width:18px;height:18px;border-radius:
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* iOS Safari 자동 확대 방지 — 입력칸 글자를 16px로 */
 .inp,input.inp,select.inp,textarea.inp,.inj-fields .inp,.flabel .inp{font-size:16px}
+/* ---------- P1 보강: 일정 관리·선수 수정·측정 기록·노트/공지 수정 ---------- */
+.ev-item{display:flex;align-items:stretch;gap:5px;min-width:0}
+.ev-item .ev{flex:1;width:auto;min-width:0}
+.ev-acts{display:flex;flex-direction:column;gap:4px;justify-content:center;flex-shrink:0}
+.ev-acts .btn{padding:5px 7px;font-size:10.5px;border-radius:8px;line-height:1.1}
+.nf-acts{display:flex;gap:6px}
+.nf-acts .btn{flex:1}
+.nf-editing{font-size:11.5px;font-weight:800;color:#92400E;background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:7px 9px;line-height:1.4}
+.note-acts{margin-left:auto;display:inline-flex;gap:4px}
+.note-acts .btn{padding:3px 8px;font-size:10.5px;border-radius:8px}
+.hw-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px dashed var(--line-2);margin-top:4px;padding-top:8px}
+.hw-form-title{grid-column:1 / -1;font-size:11.5px;font-weight:800;color:#334155;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.hw-form-title small{font-size:10px;font-weight:600;color:var(--t4)}
+.hw-form .flabel{font-size:10.5px}
+.hw-form .flabel .inp{padding:7px 8px}
+.hw-form .span2{grid-column:1 / -1}
+.hw-form .btn{grid-column:1 / -1;padding:9px 10px;font-size:12.5px}
+.demo-banner{font-size:11.5px;font-weight:700;color:#92400E;background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:8px 10px;line-height:1.45}
+.detail-edit{margin-left:auto;padding:5px 10px;font-size:11.5px;border-radius:99px;flex-shrink:0}
+.team-kit-row{display:flex;flex-wrap:wrap;gap:5px}
 </style>
 </head>
 <body>
@@ -637,6 +657,14 @@ function setTxt(id, v){ var el=$(id); if(el) el.textContent=v; }
 function deltaTxt(d){ return d>0 ? '+'+d+' ▲' : (d<0 ? d+' ▼' : '0 –'); }
 function deltaCls(d){ return d>0 ? 'up' : (d<0 ? 'down' : 'flat'); }
 function val(id){ var el=$(id); return el ? el.value : ''; }
+function uid(pre){ return pre + Date.now().toString(36) + Math.floor(Math.random()*46656).toString(36); }
+function emptyDraft(){ return {good:[], next:[], memo:'', share:'', date: todayStr()}; }
+function commit(msg){
+  /* save() 실패 시 save() 자체의 실패 토스트만 남기고 성공 토스트는 띄우지 않는다 */
+  if(save()){ if(msg) toast(msg); return true; }
+  return false;
+}
+function isMatchType(tp){ return tp === '경기' || tp === '연습경기' || tp === '대회'; }
 function condText(inj){
   if(inj.status==='ok') return '정상';
   var base = inj.status==='watch' ? '주의' : '부상';
@@ -760,6 +788,7 @@ function loadState(){
     if(!d || !Array.isArray(d.teams) || !d.teams.length) throw new Error('bad state shape');
     d.teams.forEach(function(t){
       t.players = t.players || []; t.events = t.events || []; t.staff = t.staff || []; t.notices = t.notices || [];
+      t.events.forEach(function(ev){ if(!ev.att) ev.att = {}; });
       if(!t.staff.some(function(s){ return s.status === 'owner'; })){
         t.staff.unshift({id:'s'+t.id, name:t.coach || '총감독', email:'', role:'총감독', status:'owner'});
       }
@@ -793,9 +822,10 @@ var S = loadState();
 var SNAP = null; /* 공유 링크로 연 학부모 화면의 가상 팀·선수(이 기기 저장소와 무관) */
 var UI = {
   tab:'roster', detailId:null, grid:true, pos:'전체', cond:'전체',
-  evId:null, notePid:null, draft:{good:[], next:[], memo:'', share:''},
+  evId:null, notePid:null, draft:emptyDraft(),
   compare:true, mode:'coach', previewId:null, sheet:null, linkUrl:'', newPhoto:null, noticeDraft:'',
-  missing:false, pngUrl:null, pngName:''
+  missing:false, pngUrl:null, pngName:'',
+  noteEditId:null, noticeEditId:null, noticeDate:'', eventEditId:null, editPlayerId:null, newTeamKit:'emerald'
 };
 
 function T(){ if(SNAP && UI.mode === 'player') return SNAP.team; return S.teams.find(function(t){ return t.id === S.activeTeamId; }) || S.teams[0]; }
@@ -804,6 +834,21 @@ function curDetail(){ var t=T(); return t.players.find(function(p){ return p.id 
 function isSampleState(){
   return !!(S && S.teams && S.teams.length === 2 && S.teams[0].id === 't1' && S.teams[0].players && S.teams[0].players.length === 6 &&
     S.teams[0].players[0] && S.teams[0].players[0].id === 'p1' && S.teams[0].players[0].name === '김지훈' && S.teams[1].id === 't2');
+}
+function sortedNotes(p){ return (p && p.notes ? p.notes : []).slice().sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); }); }
+function sortedNotices(t){ return noticesOf(t).slice().sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); }); }
+function findNote(nid, pid){
+  var t = T(), ps = t.players || [], i, j;
+  if(pid){ for(i=0;i<ps.length;i++){ if(ps[i].id === pid){ var ns0 = ps[i].notes || []; for(j=0;j<ns0.length;j++){ if(ns0[j].id === nid) return {p:ps[i], n:ns0[j]}; } } } }
+  for(i=0;i<ps.length;i++){ var ns = ps[i].notes || []; for(j=0;j<ns.length;j++){ if(ns[j].id === nid) return {p:ps[i], n:ns[j]}; } }
+  return null;
+}
+function resetTeamUI(){
+  UI.detailId = null; UI.evId = null; UI.eventEditId = null; UI.editPlayerId = null; UI.sheet = null;
+  UI.notePid = (T().players[0] || {}).id || null; UI.noteEditId = null; UI.draft = emptyDraft();
+  UI.noticeDraft = ''; UI.noticeDate = ''; UI.noticeEditId = null;
+  UI.pos = '전체'; UI.cond = '전체';
+  if(UI.mode === 'player'){ UI.previewId = (T().players[0] || {}).id || null; }
 }
 
 /* ---------- 토스트 ---------- */
@@ -890,6 +935,7 @@ var KITS = [
   ['crimson', '크림슨', '#EF4444'],
   ['sky', '스카이', '#38BDF8']
 ];
+var AGE_OPTS = ['U-8','U-10','U-12','U-14','U-16','일반'];
 function poseDef(id){
   for(var i=0;i<POSES.length;i++){ if(POSES[i][0] === id) return POSES[i]; }
   return POSES[0];
@@ -1383,20 +1429,34 @@ function deltaCell(k, n, a, b){
     '<span class="dl-d '+deltaCls(d)+'" id="dd-'+k+'">'+deltaTxt(d)+'</span></div>';
 }
 
-function hwCard(p){
+function hwCard(p, editable){
   var init = initialOf(p);
   var dh = p.height - init.height, dw = p.weight - init.weight;
   function ft(d, u){ return d > 0 ? '+'+d+u+' ▲' : (d < 0 ? d+u+' ▼' : '변동 없음'); }
+  var measure = editable ? (
+    '<div class="hw-form">' +
+      '<div class="hw-form-title">성장 측정 기록 <small>처음 등록값(' + init.height + 'cm · ' + init.weight + 'kg)은 그대로 유지돼요</small></div>' +
+      '<label class="flabel span2">측정일<input class="inp" type="date" id="hw-date" value="' + todayStr() + '" aria-label="측정일"></label>' +
+      '<label class="flabel">키(cm)<input class="inp" type="number" id="hw-h" inputmode="decimal" step="0.1" min="80" max="230" value="' + (p.height || '') + '" aria-label="현재 키(cm)"></label>' +
+      '<label class="flabel">몸무게(kg)<input class="inp" type="number" id="hw-w" inputmode="decimal" step="0.1" min="10" max="150" value="' + (p.weight || '') + '" aria-label="현재 몸무게(kg)"></label>' +
+      '<button class="btn em" data-action="save-measure" data-id="' + esc(p.id) + '">측정 기록 저장</button>' +
+    '</div>'
+  ) : '';
   return '<div class="hw-card">' +
-    '<div class="hw"><span>키</span><b class="old">'+init.height+'cm</b><i>→</i><b>'+p.height+'cm</b><em class="'+deltaCls(dh)+'">'+ft(dh,'cm')+'</em></div>' +
-    '<div class="hw"><span>몸무게</span><b class="old">'+init.weight+'kg</b><i>→</i><b>'+p.weight+'kg</b><em class="'+deltaCls(dw)+'">'+ft(dw,'kg')+'</em></div>' +
+    '<div class="hw"><span>키</span><b class="old">'+init.height+'cm</b><i>→</i><b id="hwNowH">'+p.height+'cm</b><em class="'+deltaCls(dh)+'" id="hwNowHd">'+ft(dh,'cm')+'</em></div>' +
+    '<div class="hw"><span>몸무게</span><b class="old">'+init.weight+'kg</b><i>→</i><b id="hwNowW">'+p.weight+'kg</b><em class="'+deltaCls(dw)+'" id="hwNowWd">'+ft(dw,'kg')+'</em></div>' +
+    measure +
   '</div>';
 }
 
 /* ---------- 훈련 노트 ---------- */
 function noteForm(p){
   var d = UI.draft;
+  var editing = UI.noteEditId ? ((p.notes||[]).find(function(n){ return n.id === UI.noteEditId; }) || null) : null;
   return '<div class="nf">' +
+    (editing ? '<div class="nf-editing">✏️ ' + fmtDot(editing.date) + ' 노트를 수정하는 중이에요 · 아래에서 고치고 <b>수정 저장</b>을 눌러 주세요</div>' : '') +
+    '<label class="nf-lb" for="nfDate">날짜 <small>지난 날짜 기록도 고를 수 있어요 · 기본 오늘</small></label>' +
+    '<input id="nfDate" class="inp" type="date" value="'+esc(d.date || todayStr())+'" aria-label="훈련 노트 날짜">' +
     '<div class="nf-lb">잘한 점 <small>톡톡 탭해서 고르세요</small></div>' +
     '<div class="tags">' + GOOD_TAGS.map(function(t){
       return '<button class="tag good '+(d.good.indexOf(t)>=0?'on':'')+'" data-action="tag" data-kind="good" data-tag="'+esc(t)+'" aria-pressed="'+(d.good.indexOf(t)>=0?'true':'false')+'">'+esc(t)+'</button>';
@@ -1409,16 +1469,21 @@ function noteForm(p){
     '<input id="nfShare" class="inp" type="text" maxlength="100" placeholder="예: 오늘 패스 연결이 좋아졌어요!" value="'+esc(d.share)+'">' +
     '<label class="nf-lb" for="nfMemo">내부 메모 <small class="lock">🔒 코치 전용 · 공유 화면에 절대 안 보임</small></label>' +
     '<textarea id="nfMemo" class="inp" rows="2" maxlength="240" placeholder="예: 왼발 슈팅 준비 동작이 큼">'+esc(d.memo)+'</textarea>' +
-    '<button class="btn em wide" data-action="save-note" data-id="'+esc(p.id)+'">30초 훈련 노트 저장</button>' +
+    (editing
+      ? '<div class="nf-acts"><button class="btn em" data-action="save-note" data-id="'+esc(p.id)+'">수정 저장</button><button class="btn ghost" data-action="cancel-note-edit">취소</button></div>'
+      : '<button class="btn em wide" data-action="save-note" data-id="'+esc(p.id)+'">30초 훈련 노트 저장</button>') +
   '</div>';
 }
 
-function noteItem(n, mode){
+function noteItem(n, mode, pid){
   var tags = '';
   (n.good||[]).forEach(function(t){ tags += '<span class="ntag good">👍 '+esc(t)+'</span>'; });
   (n.next||[]).forEach(function(t){ tags += '<span class="ntag next">🎯 '+esc(t)+'</span>'; });
+  var acts = (mode === 'coach' && pid) ? '<span class="note-acts">' +
+    '<button class="btn tiny" data-action="edit-note" data-id="'+esc(n.id)+'" data-pid="'+esc(pid)+'">수정</button>' +
+    '<button class="btn danger tiny" data-action="del-note" data-id="'+esc(n.id)+'" data-pid="'+esc(pid)+'">삭제</button></span>' : '';
   var html = '<div class="note">';
-  html += '<div class="note-h"><span class="note-d">'+fmtMD(n.date)+'</span>'+tags+'</div>';
+  html += '<div class="note-h"><span class="note-d">'+fmtMD(n.date)+'</span>'+tags+acts+'</div>';
   if(n.share) html += '<div class="note-share"><span>💬</span><span>'+esc(n.share)+'</span></div>';
   if(mode === 'coach' && n.memo) html += '<div class="note-memo"><span>🔒 코치 내부 메모</span>'+esc(n.memo)+'</div>';
   html += '</div>';
@@ -1519,16 +1584,17 @@ function renderDetail(){
   var p = curDetail();
   if(!p){ UI.detailId = null; return renderRoster(); }
   var init = initialOf(p);
-  var notes = p.notes || [];
+  var notes = sortedNotes(p);
   var histRev = (p.history||[]).slice().reverse();
   return '<div class="page">' +
     '<div class="back-row"><button class="back-btn" data-action="back">‹ 명단</button>' +
-      '<span class="back-title">'+esc(p.name)+' · #'+esc(p.num)+' '+esc(p.pos)+'</span></div>' +
+      '<span class="back-title">'+esc(p.name)+' · #'+esc(p.num)+' '+esc(p.pos)+'</span>' +
+      '<button class="btn ghost detail-edit" data-action="edit-player" data-id="'+esc(p.id)+'">✏️ 정보 수정</button></div>' +
     fcCard(p) +
     photoControls(p) +
     condNote(p) +
     '<div class="share-hero">' +
-      '<div class="sh-h"><span class="sh-ic">📤</span><div><b>선수·학부모에게 바로 보내기</b><small>공유 화면에는 코치 내부 메모가 보이지 않아요</small></div></div>' +
+      '<div class="sh-h"><span class="sh-ic">📤</span><div><b>선수·학부모에게 바로 보내기</b><small>공유 화면에는 코치 내부 메모가 보이지 않아요 · 링크는 보낸 시점 기준 스냅샷</small></div></div>' +
       '<div class="sh-btns">' +
         '<button class="btn em" data-action="copy-link" data-id="'+esc(p.id)+'">🔗 공유 링크 복사</button>' +
         '<button class="btn gold" data-action="png" data-id="'+esc(p.id)+'">⬇ 카드 PNG 저장</button>' +
@@ -1541,7 +1607,7 @@ function renderDetail(){
       '<div class="sec-h" style="margin-bottom:8px"><h3>처음 → 현재 변화</h3><span class="hint">처음 '+fmtDot(init.date)+'</span></div>' +
       '<div class="dl-grid">' + ST.map(function(pair){ return deltaCell(pair[0], pair[1], init.stats[pair[0]], p.stats[pair[0]]); }).join('') + '</div>' +
     '</div>' +
-    hwCard(p) +
+    hwCard(p, true) +
     '<div class="card">' +
       '<div class="sec-h" style="margin-bottom:6px"><h3>성장 기록</h3><span class="hint">'+(p.history||[]).length+'개 · 날짜별 저장</span></div>' +
       '<div class="hist">' +
@@ -1569,7 +1635,7 @@ function renderDetail(){
       noteForm(p) +
     '</div>' +
     '<div class="sec-h"><h3>최근 훈련 노트</h3><span class="hint">'+notes.length+'개</span></div>' +
-    '<div class="timeline">'+(notes.length ? notes.map(function(n){ return noteItem(n,'coach'); }).join('') : '<div class="empty">아직 기록이 없어요. 첫 노트를 남겨 보세요!</div>')+'</div>' +
+    '<div class="timeline">'+(notes.length ? notes.map(function(n){ return noteItem(n,'coach',p.id); }).join('') : '<div class="empty">아직 기록이 없어요. 첫 노트를 남겨 보세요!</div>')+'</div>' +
     '<button class="btn danger wide" data-action="delete-player" data-id="'+esc(p.id)+'">🗑 '+esc(p.name)+' 선수 삭제</button>' +
     '<p class="danger-hint">삭제하면 이 선수의 훈련 노트·출석 기록도 명단·통계에서 즉시 빠지고 되돌릴 수 없어요.</p>' +
   '</div>';
@@ -1581,7 +1647,7 @@ function renderNotesTab(){
   if(!t.players.length) return '<div class="page"><div class="empty">선수를 먼저 추가해 주세요.</div></div>';
   var p = t.players.find(function(x){ return x.id === UI.notePid; }) || t.players[0];
   UI.notePid = p.id;
-  var notes = p.notes || [];
+  var notes = sortedNotes(p);
   return '<div class="page">' +
     '<div class="sec-h"><h3>30초 훈련 노트</h3><span class="hint">선수 선택 → 태그 톡톡 → 저장</span></div>' +
     '<div class="chip-row" aria-label="선수 선택">' + t.players.map(function(x){
@@ -1589,22 +1655,29 @@ function renderNotesTab(){
     }).join('') + '</div>' +
     '<div class="card">'+noteForm(p)+'</div>' +
     '<div class="sec-h"><h3>'+esc(p.name)+' 성장 타임라인</h3><span class="hint">'+notes.length+'개</span></div>' +
-    '<div class="timeline">'+(notes.length ? notes.map(function(n){ return noteItem(n,'coach'); }).join('') : '<div class="empty">아직 기록이 없어요. 첫 노트를 남겨 보세요!</div>')+'</div>' +
+    '<div class="timeline">'+(notes.length ? notes.map(function(n){ return noteItem(n,'coach',p.id); }).join('') : '<div class="empty">아직 기록이 없어요. 첫 노트를 남겨 보세요!</div>')+'</div>' +
   '</div>';
 }
 
 /* ---------- 팀 공지사항 ---------- */
 function noticesOf(t){ return (t && t.notices) ? t.notices : []; }
 function noticeCoachCard(){
-  var ns = noticesOf(T());
+  var ns = sortedNotices(T());
+  var editing = UI.noticeEditId ? (ns.find(function(n){ return n.id === UI.noticeEditId; }) || null) : null;
   return '<div class="card" id="noticeCard">' +
     '<div class="sec-h" style="margin-bottom:6px"><h3>📢 팀 공지사항</h3><span class="hint">선수·학부모 화면에 보여요</span></div>' +
+    (editing ? '<div class="nf-editing" style="margin-bottom:6px">✏️ ' + fmtMD(editing.date) + ' 공지를 수정하는 중이에요 · 고치고 <b>수정 저장</b>을 눌러 주세요</div>' : '') +
     '<div class="notice-form">' +
+      '<label class="nf-lb" for="noticeDate">공지 날짜 <small>기본 오늘 · 지난 날짜도 고를 수 있어요</small></label>' +
+      '<input id="noticeDate" class="inp" type="date" value="'+esc(UI.noticeDate || (editing ? editing.date : todayStr()))+'" aria-label="공지 날짜">' +
       '<textarea id="noticeText" class="inp" rows="2" maxlength="200" placeholder="예: 토요일 경기 9시 탄벌구장 집합!">'+esc(UI.noticeDraft||'')+'</textarea>' +
-      '<button class="btn em" data-action="add-notice">공지 올리기</button>' +
+      (editing
+        ? '<div class="nf-acts"><button class="btn em" data-action="add-notice">수정 저장</button><button class="btn ghost" data-action="cancel-notice-edit">취소</button></div>'
+        : '<button class="btn em" data-action="add-notice">공지 올리기</button>') +
     '</div>' +
     (ns.length ? '<div class="notice-list" style="margin-top:8px">' + ns.map(function(n){
       return '<div class="notice-row"><span class="notice-d">'+fmtMD(n.date)+'</span><span class="notice-t">'+esc(n.text)+'</span>' +
+        '<button class="btn tiny" data-action="edit-notice" data-id="'+esc(n.id)+'">수정</button>' +
         '<button class="btn danger" data-action="del-notice" data-id="'+esc(n.id)+'">삭제</button></div>';
     }).join('') + '</div>' : '<p class="hint" style="margin-top:8px">아직 공지사항이 없어요. 첫 공지를 올려 보세요!</p>') +
   '</div>';
@@ -1619,13 +1692,13 @@ function playerScheduleCard(){
       var d = parseD(e.date);
       return '<div class="psched-row"><span class="psched-date"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 '+WD(e.date)+'</span></span>' +
         '<span class="psched-main"><b>'+esc(e.title)+'</b><span>'+esc(e.time)+' · '+esc(e.place)+'</span></span>' +
-        '<span class="psched-type '+(e.type==='경기'?'match':'')+'">'+esc(e.type)+'</span></div>';
+        '<span class="psched-type '+(isMatchType(e.type)?'match':'')+'">'+esc(e.type)+'</span></div>';
     }).join('') + '</div>' : '<p class="hint">아직 예정된 일정이 없어요.</p>') +
     (evs.length > 3 ? '<p class="hint" style="margin-top:6px">외 '+(evs.length-3)+'개 일정 더 있어요.</p>' : '') +
   '</div>';
 }
 function playerNoticeCard(){
-  var ns = noticesOf(T());
+  var ns = sortedNotices(T());
   return '<div class="card" id="playerNotices">' +
     '<div class="sec-h" style="margin-bottom:6px"><h3>📢 공지사항</h3><span class="hint">'+ns.length+'개</span></div>' +
     (ns.length ? '<div class="notice-list">'+ns.slice(0,5).map(function(n){
@@ -1641,18 +1714,24 @@ function renderSchedule(){
   var evs = t.events.slice().sort(function(a,b){ return (a.date+' '+a.time).localeCompare(b.date+' '+b.time); });
   var sel = t.events.find(function(e){ return e.id === UI.evId; });
   if(!sel){ sel = evs.find(function(e){ return e.date >= today; }) || evs[evs.length-1]; }
-  if(sel) UI.evId = sel.id;
+  if(sel){ sel.att = sel.att || {}; UI.evId = sel.id; }
   var ordered = evs.filter(function(e){ return e.date >= today; }).concat(evs.filter(function(e){ return e.date < today; }).reverse());
   var cnt = {present:0, late:0, absent:0, none:0};
   if(sel) t.players.forEach(function(p){ var v = sel.att[p.id] || 'none'; cnt[v] = (cnt[v]||0) + 1; });
   var list = ordered.length ? ordered.map(function(e){
     var d = parseD(e.date); var isT = e.date === today;
-    return '<button class="ev '+(e.id===UI.evId?'on':'')+' '+(isT?'today':'')+'" data-action="sel-ev" data-id="'+esc(e.id)+'">' +
-      '<span class="ev-date"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 '+WD(e.date)+'</span></span>' +
-      '<span class="ev-main"><b>'+esc(e.title)+(isT?' <em class="today-tag">오늘</em>':'')+'</b><span>'+esc(e.time)+' · '+esc(e.place)+'</span></span>' +
-      '<span class="ev-type '+(e.type==='경기'?'match':'')+'">'+esc(e.type)+'</span>' +
-    '</button>';
-  }).join('') : '<div class="empty">아직 일정이 없어요.</div>';
+    return '<div class="ev-item">' +
+      '<button class="ev '+(e.id===UI.evId?'on':'')+' '+(isT?'today':'')+'" data-action="sel-ev" data-id="'+esc(e.id)+'">' +
+        '<span class="ev-date"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+'월 '+WD(e.date)+'</span></span>' +
+        '<span class="ev-main"><b>'+esc(e.title)+(isT?' <em class="today-tag">오늘</em>':'')+'</b><span>'+esc(e.time)+' · '+esc(e.place)+'</span></span>' +
+        '<span class="ev-type '+(isMatchType(e.type)?'match':'')+'">'+esc(e.type)+'</span>' +
+      '</button>' +
+      '<span class="ev-acts">' +
+        '<button class="btn tiny" data-action="edit-ev" data-id="'+esc(e.id)+'">수정</button>' +
+        '<button class="btn danger tiny" data-action="del-ev" data-id="'+esc(e.id)+'">삭제</button>' +
+      '</span>' +
+    '</div>';
+  }).join('') : '<div class="empty">아직 일정이 없어요.<br>아래 <b>＋ 첫 일정 추가</b>로 첫 일정을 만들면 출석 체크도 바로 할 수 있어요.</div>';
   var att = '';
   if(sel){
     att = '<div class="att-card">' +
@@ -1671,7 +1750,8 @@ function renderSchedule(){
     '</div>';
   }
   return '<div class="page">' +
-    '<div class="sec-h"><h3>일정</h3><span class="hint">'+evs.filter(function(e){ return e.date >= today; }).length+'개 예정</span></div>' +
+    '<div class="sec-h"><h3>일정</h3><span class="hint">'+evs.filter(function(e){ return e.date >= today; }).length+'개 예정 · 전체 '+evs.length+'개</span></div>' +
+    '<button class="add-btn" data-action="open-ev">'+(evs.length ? '＋ 일정 추가' : '＋ 첫 일정 추가')+'</button>' +
     '<div class="ev-list">'+list+'</div>' +
     att +
     noticeCoachCard() +
@@ -1735,16 +1815,26 @@ function renderMore(){
       '<p class="hint">팀을 여러 개 만들어 두고 위쪽 <b>팀 선택 드롭다운</b>으로 자유롭게 오가며 관리할 수 있어요.</p>' +
     '</div>' +
     '<div class="mcard">' +
-      '<div class="mcard-h">현재 팀 정보 <small>'+esc(t.age||'')+'</small></div>' +
+      '<div class="mcard-h">현재 팀 정보 · 수정 <small>'+esc(t.age||'')+'</small></div>' +
       '<label class="field"><span>팀 이름</span><input class="inp" id="teamName" value="'+esc(t.name)+'" maxlength="40"></label>' +
       '<div class="frow">' +
-        '<label class="field"><span>활동 지역</span><input class="inp" id="teamArea" value="'+esc(t.area||'')+'" maxlength="30" placeholder="예: 경기 광주시"></label>' +
+        '<label class="field"><span>연령대</span><select class="inp" id="teamAge">'+(AGE_OPTS.indexOf(t.age) < 0 ? '<option selected>'+esc(t.age||'U-12')+'</option>' : '')+AGE_OPTS.map(function(x){ return '<option'+(x===t.age?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></label>' +
         '<label class="field"><span>감독·코치</span><input class="inp" id="teamCoach" value="'+esc(t.coach||'')+'" maxlength="20" placeholder="예: 코치 김코치"></label>' +
       '</div>' +
+      '<label class="field"><span>활동 지역</span><input class="inp" id="teamArea" value="'+esc(t.area||'')+'" maxlength="30" placeholder="예: 경기 광주시"></label>' +
+      '<div class="field"><span>팀 컬러 <small style="font-weight:600;color:var(--t4)">엠블럼·유니폼 기본색</small></span>' +
+        '<div class="team-kit-row" role="group" aria-label="팀 컬러">'+KITS.map(function(x){
+          var on = (t.kit || 'emerald') === x[0];
+          return '<button class="kit-chip kit-'+x[0]+' '+(on?'on':'')+'" data-action="set-team-kit" data-v="'+x[0]+'" aria-pressed="'+(on?'true':'false')+'"><i></i>'+x[1]+'</button>';
+        }).join('')+'</div>' +
+      '</div>' +
+      '<button class="btn danger wide" data-action="del-team">🗑 이 팀 삭제</button>' +
+      '<p class="hint">팀 이름·연령대·감독·지역·컬러는 바꾸는 즉시 저장돼요. 팀이 2개 이상일 때만 삭제할 수 있어요.</p>' +
     '</div>' +
     '<div class="mcard">' +
       '<div class="mcard-h">감독·코치 공동 관리 <small>스태프</small></div>' +
       '<p class="hint">총감독 <b>'+esc(owner ? owner.name : '-')+'</b> · 승인된 코치 <b>'+approvedN+'명</b> · 초대 대기 <b>'+pendingN+'명</b></p>' +
+      '<div class="demo-banner">⚠️ 서버 연동 전 데모 화면입니다(백업 파일로 전달 가능) · 초대·승인은 이 기기 저장소에만 남고 실제 메일·데이터 공유는 되지 않아요.</div>' +
       '<button class="btn ghost wide" data-action="open-staff">👥 스태프 관리 (초대 · 승인 · 권한 해제)</button>' +
     '</div>' +
     '<div class="mcard">' +
@@ -1780,7 +1870,7 @@ function renderPlayer(){
     '<div class="page pv"><div class="empty">선수를 찾을 수 없어요.<br>이 링크는 코치 기기에서만 열리거나, 링크가 오래되어 바뀌었을 수 있어요.<br>코치에게 <b>선수 카드 이미지(PNG)</b>나 새 공유 링크를 요청해 주세요.</div></div>';
   var init = initialOf(p);
   var a = attStats(p);
-  var notes = (p.notes || []).filter(function(n){ return n.share || (n.good && n.good.length) || (n.next && n.next.length); });
+  var notes = sortedNotes(p).filter(function(n){ return n.share || (n.good && n.good.length) || (n.next && n.next.length); });
   var attHtml = a.tot
     ? '<div class="card att-mini"><div class="am-h"><h3>출석률</h3><b>'+a.rate+'%</b></div>' +
       '<div class="am-bar"><i style="width:'+a.rate+'%"></i></div>' +
@@ -2616,8 +2706,70 @@ function renderSheet(){
             '<label class="flabel">감독·코치<input class="inp" id="t-coach" placeholder="예: 코치 김코치" maxlength="20"></label>' +
           '</div>' +
           '<label class="flabel">활동 지역<input class="inp" id="t-area" placeholder="예: 경기 광주시 탄벌동" maxlength="30"></label>' +
+          '<div class="flabel">팀 컬러<div class="team-kit-row" role="group" aria-label="팀 컬러" style="margin-top:4px">' + KITS.map(function(x){
+            var on = (UI.newTeamKit || 'emerald') === x[0];
+            return '<button type="button" class="kit-chip kit-'+x[0]+' '+(on?'on':'')+'" data-action="nk-kit" data-v="'+x[0]+'" aria-pressed="'+(on?'true':'false')+'"><i></i>'+x[1]+'</button>';
+          }).join('') + '</div></div>' +
           '<button class="btn em wide" data-action="add-team">팀 등록하기</button>' +
           '<p class="sheet-note">등록한 팀은 위쪽 <b>팀 선택 드롭다운</b>과 더보기 &gt; 팀 관리에서 언제든 전환할 수 있어요. 팀 개수는 무제한 무료예요.</p>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  } else if(UI.sheet === 'event'){
+    var te = UI.eventEditId ? T().events.find(function(e){ return e.id === UI.eventEditId; }) : null;
+    var tparts = String((te && te.time) || '17:00').split('~');
+    var tstart = tparts[0] || '17:00', tend = tparts[1] || '';
+    var etypes = ['훈련','연습경기','대회','경기','기타'];
+    var etype = (te && te.type) || '훈련';
+    if(etypes.indexOf(etype) < 0) etypes.unshift(etype);
+    sh.innerHTML = '<div class="sheet-bg" data-action="close-sheet">' +
+      '<div class="sheet" role="dialog" aria-label="'+(te?'일정 수정':'일정 추가')+'">' +
+        '<div class="sheet-h"><b>'+(te?'일정 수정':'일정 추가')+'</b><button class="sheet-x" data-action="close-sheet" aria-label="닫기">✕</button></div>' +
+        '<div class="sheet-body">' +
+          '<div class="frow">' +
+            '<label class="flabel">날짜<input class="inp" id="ev-date" type="date" value="'+esc(te ? te.date : todayStr())+'"></label>' +
+            '<label class="flabel">종류<select class="inp" id="ev-type">'+etypes.map(function(x){ return '<option'+(x===etype?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></label>' +
+          '</div>' +
+          '<div class="frow">' +
+            '<label class="flabel">시작 시간<input class="inp" id="ev-time" type="time" value="'+esc(tstart)+'"></label>' +
+            '<label class="flabel">종료 시간 (선택)<input class="inp" id="ev-time-end" type="time" value="'+esc(tend)+'"></label>' +
+          '</div>' +
+          '<label class="flabel">제목<input class="inp" id="ev-title" maxlength="40" placeholder="예: 주간 기본기 훈련" value="'+esc(te ? te.title : '')+'"></label>' +
+          '<label class="flabel">장소<input class="inp" id="ev-place" maxlength="40" placeholder="예: 광주 풋살파크 A구장" value="'+esc(te ? te.place : '')+'"></label>' +
+          '<button class="btn em wide" data-action="save-event">'+(te?'일정 수정 저장':'일정 추가하기')+'</button>' +
+          (te ? '<button class="btn danger wide" data-action="del-ev" data-id="'+esc(te.id)+'">🗑 이 일정 삭제</button>' : '') +
+          '<p class="sheet-note">일정을 만들면 바로 출석 체크(출석·지각·결석)를 할 수 있어요. 선수·학부모 화면 일정에도 반영돼요.</p>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  } else if(UI.sheet === 'playerInfo'){
+    var ep = T().players.find(function(x){ return x.id === UI.editPlayerId; });
+    if(!ep){ sh.innerHTML = ''; return; }
+    var grades = ['초1','초2','초3','초4','초5','초6','중1','중2','중3'];
+    if(grades.indexOf(ep.grade) < 0) grades.unshift(ep.grade || '초6');
+    var poss = POSITIONS.slice(); if(poss.indexOf(ep.pos) < 0) poss.unshift(ep.pos || 'MF');
+    var feet = ['오른발','왼발','양발']; if(feet.indexOf(ep.foot) < 0) feet.unshift(ep.foot || '오른발');
+    var wfv = playerWF(ep);
+    sh.innerHTML = '<div class="sheet-bg" data-action="close-sheet">' +
+      '<div class="sheet" role="dialog" aria-label="선수 정보 수정">' +
+        '<div class="sheet-h"><b>선수 정보 수정</b><button class="sheet-x" data-action="close-sheet" aria-label="닫기">✕</button></div>' +
+        '<div class="sheet-body">' +
+          '<div class="frow">' +
+            '<label class="flabel">이름<input class="inp" id="pi-name" maxlength="12" value="'+esc(ep.name||'')+'"></label>' +
+            '<label class="flabel">등번호<input class="inp" id="pi-num" type="number" min="0" max="99" value="'+esc(ep.num != null ? ep.num : '')+'"></label>' +
+          '</div>' +
+          '<label class="flabel">영문 이름 (선택)<input class="inp" id="pi-en" maxlength="20" placeholder="예: KIM JIHUN" value="'+esc(ep.enName||'')+'"></label>' +
+          '<div class="frow">' +
+            '<label class="flabel">포지션<select class="inp" id="pi-pos">'+poss.map(function(x){ return '<option'+(x===ep.pos?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select></label>' +
+            '<label class="flabel">주발<select class="inp" id="pi-foot">'+feet.map(function(x){ return '<option'+(x===ep.foot?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select></label>' +
+          '</div>' +
+          '<div class="frow3">' +
+            '<label class="flabel">약발<select class="inp" id="pi-wf">'+[1,2,3,4,5].map(function(i){ return '<option value="'+i+'"'+(i===wfv?' selected':'')+'>'+i+'★</option>'; }).join('')+'</select></label>' +
+            '<label class="flabel">학년<select class="inp" id="pi-grade">'+grades.map(function(x){ return '<option'+(x===ep.grade?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select></label>' +
+            '<label class="flabel">나이<input class="inp" id="pi-age" type="number" min="5" max="30" value="'+esc(ep.age||'')+'"></label>' +
+          '</div>' +
+          '<button class="btn em wide" data-action="save-player-info">정보 수정 저장</button>' +
+          '<p class="sheet-note">이름·번호·포지션·주발·약발·학년·나이만 바뀌어요. 기존 훈련 노트·성장 기록·사진·스탯은 그대로 유지돼요.</p>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -2650,7 +2802,8 @@ function renderSheet(){
       '<div class="sheet" role="dialog" aria-label="감독·코치 공동 관리">' +
         '<div class="sheet-h"><b>감독·코치 공동 관리</b><button class="sheet-x" data-action="close-sheet" aria-label="닫기">✕</button></div>' +
         '<div class="sheet-body">' +
-          '<p class="sheet-note">총감독(팀 오너)이 코치를 <b>이름·이메일</b>로 초대하고, <b>승인</b>하거나 <b>권한을 해제</b>할 수 있어요.<br>지금은 UI 데모라 실제 초대 메일은 발송되지 않아요.</p>' +
+          '<div class="demo-banner">⚠️ 서버 연동 전 데모 화면입니다(백업 파일로 전달 가능) · 초대·승인한 코치는 이 기기 저장소에만 표시되고 실제 메일 발송·데이터 공유는 되지 않아요.</div>' +
+          '<p class="sheet-note">총감독(팀 오너)이 코치를 <b>이름·이메일</b>로 초대하고, <b>승인</b>하거나 <b>권한을 해제</b>할 수 있어요.<br>서버가 붙기 전까지는 코치에게 넘길 데이터를 <b>더보기 → 데이터 백업</b> 파일로 전달해 주세요.</p>' +
           (stOwner ? '<div class="staff-row owner"><span class="staff-av">'+esc((stOwner.name||'?').slice(0,1))+'</span>' +
             '<span class="staff-main"><b>'+esc(stOwner.name)+'<small>총감독</small></b><small>'+esc(stOwner.email||'이메일 없음')+' · 팀 오너 (권한 해제 불가)</small></span>' +
             '<span class="bdg owner">소유자</span></div>' : '') +
@@ -2672,6 +2825,7 @@ function renderSheet(){
         '<div class="sheet-h"><b>공유 링크</b><button class="sheet-x" data-action="close-sheet" aria-label="닫기">✕</button></div>' +
         '<div class="sheet-body">' +
           '<p class="hint">자동 복사가 막혀 있어요. 아래 주소를 길게 눌러 복사한 뒤 선수·학부모에게 보내 주세요. <b>이 화면에는 코치 내부 메모가 보이지 않아요.</b></p>' +
+          '<p class="hint">💡 이 링크는 복사한 시점 기준 고정 스냅샷이에요. 일정·공지·노트가 바뀌면 다시 복사해 보내야 반영돼요.</p>' +
           '<input class="inp" id="linkOut" readonly value="'+esc(UI.linkUrl)+'">' +
           '<button class="btn ghost wide" data-action="close-sheet">닫기</button>' +
         '</div>' +
@@ -2698,16 +2852,13 @@ function renderSheet(){
    동작
    ===================================================================== */
 function setNotePlayer(id){
-  if(UI.notePid !== id){ UI.notePid = id; UI.draft = {good:[], next:[], memo:'', share:''}; }
+  if(UI.notePid !== id){ UI.notePid = id; UI.noteEditId = null; UI.draft = emptyDraft(); }
 }
 function switchTeam(id){
   if(!S.teams.some(function(t){ return t.id === id; })) return;
   S.activeTeamId = id; save();
-  UI.detailId = null; UI.evId = null;
-  UI.notePid = (T().players[0] || {}).id || null;
-  UI.draft = {good:[], next:[], memo:'', share:''};
-  UI.pos = '전체'; UI.cond = '전체';
-  if(UI.mode === 'player'){ UI.previewId = (T().players[0] || {}).id || null; syncUrl(); }
+  resetTeamUI();
+  if(UI.mode === 'player'){ syncUrl(); }
   render();
   toast('“' + T().name + '” 팀으로 전환했어요');
 }
@@ -2747,7 +2898,7 @@ document.addEventListener('click', function(e){
     var url = shareUrl(pid);
     document.body.dataset.lastShare = url;
     copyText(url).then(function(ok){
-      if(ok){ toast('선수·학부모 공유 링크를 복사했어요'); }
+      if(ok){ toast('공유 링크를 복사했어요 · 복사한 시점 기준 고정 스냅샷이라 변경 후에는 다시 보내야 반영돼요'); }
       else { UI.sheet = 'link'; UI.linkUrl = url; renderSheet(); }
     });
     return;
@@ -2755,7 +2906,7 @@ document.addEventListener('click', function(e){
 
   if(a === 'tab'){
     UI.tab = el.dataset.tab;
-    if(UI.tab !== 'roster') UI.detailId = null;
+    UI.detailId = null;
     if(UI.tab === 'notes'){ setNotePlayer(UI.notePid || (T().players[0] && T().players[0].id)); }
     render(); return;
   }
@@ -2763,7 +2914,137 @@ document.addEventListener('click', function(e){
   if(a === 'chip-cond'){ UI.cond = el.dataset.v; render(true); return; }
   if(a === 'toggle-grid'){ UI.grid = !UI.grid; render(true); return; }
   if(a === 'open-add'){ UI.newPhoto = null; UI.sheet = 'add'; renderSheet(); return; }
-  if(a === 'open-team'){ UI.sheet = 'team'; renderSheet(); return; }
+  if(a === 'open-team'){ UI.newTeamKit = 'emerald'; UI.sheet = 'team'; renderSheet(); return; }
+  if(a === 'nk-kit'){
+    UI.newTeamKit = kitDef(el.dataset.v)[0];
+    var nkc = el.parentNode ? el.parentNode.querySelectorAll('[data-action="nk-kit"]') : [];
+    for(var nki = 0; nki < nkc.length; nki++){ var nkon = nkc[nki] === el; nkc[nki].classList.toggle('on', nkon); nkc[nki].setAttribute('aria-pressed', nkon ? 'true' : 'false'); }
+    return;
+  }
+  if(a === 'open-ev'){ UI.eventEditId = null; UI.sheet = 'event'; renderSheet(); return; }
+  if(a === 'edit-ev'){
+    if(!T().events.some(function(x){ return x.id === id; })) return;
+    UI.eventEditId = id; UI.sheet = 'event'; renderSheet(); return;
+  }
+  if(a === 'save-event'){
+    var sevdate = (val('ev-date') || '').trim() || todayStr();
+    var sev1 = (val('ev-time') || '').trim() || '17:00';
+    var sev2 = (val('ev-time-end') || '').trim();
+    var sevTime = (sev2 && sev2 !== sev1) ? (sev1 + '~' + sev2) : sev1;
+    var sevType = val('ev-type') || '훈련';
+    var sevTitle = (val('ev-title') || '').trim();
+    var sevPlace = (val('ev-place') || '').trim();
+    if(!sevTitle){ toast('일정 제목을 입력해 주세요'); var eti = $('ev-title'); if(eti) eti.focus(); return; }
+    var stev = T(); stev.events = stev.events || [];
+    if(UI.eventEditId){
+      var eev = stev.events.find(function(x){ return x.id === UI.eventEditId; });
+      if(eev){ eev.date = sevdate; eev.time = sevTime; eev.type = sevType; eev.title = sevTitle; eev.place = sevPlace; eev.att = eev.att || {}; UI.evId = eev.id; }
+      UI.eventEditId = null; UI.sheet = null;
+      commit('일정을 수정했어요 · ' + fmtMD(sevdate) + ' ' + sevTime);
+      render(); return;
+    }
+    var nev = {id: uid('e'), date: sevdate, time: sevTime, type: sevType, title: sevTitle, place: sevPlace, att: {}};
+    stev.events.push(nev);
+    UI.evId = nev.id; UI.sheet = null;
+    commit('일정을 추가했어요 · ' + fmtMD(sevdate) + ' ' + sevTime);
+    render(); return;
+  }
+  if(a === 'del-ev'){
+    var dte = T(); var dev = dte.events.find(function(x){ return x.id === id; });
+    if(!dev) return;
+    if(!confirm('“' + dev.title + '” 일정을 삭제할까요?\n(' + fmtMD(dev.date) + ' ' + dev.time + ')\n이 일정의 출석 체크 기록도 함께 지워져요.')) return;
+    dte.events = dte.events.filter(function(x){ return x.id !== id; });
+    if(UI.evId === id) UI.evId = null;
+    if(UI.eventEditId === id){ UI.eventEditId = null; UI.sheet = null; }
+    commit('일정을 삭제했어요');
+    render(); return;
+  }
+  if(a === 'edit-player'){
+    var epp = T().players.find(function(x){ return x.id === (id || UI.detailId); });
+    if(!epp) return;
+    UI.editPlayerId = epp.id; UI.sheet = 'playerInfo'; renderSheet(); return;
+  }
+  if(a === 'save-player-info'){
+    var epi = T().players.find(function(x){ return x.id === UI.editPlayerId; });
+    if(!epi){ UI.sheet = null; renderSheet(); return; }
+    var pinm = (val('pi-name') || '').trim();
+    if(!pinm){ toast('선수 이름을 입력해 주세요'); var pinf = $('pi-name'); if(pinf) pinf.focus(); return; }
+    epi.name = pinm;
+    var pien = (val('pi-en') || '').trim();
+    if(pien) epi.enName = pien; else delete epi.enName;
+    epi.num = clampInt(val('pi-num'), 0, 999, 0);
+    epi.pos = val('pi-pos') || epi.pos || 'MF';
+    epi.foot = val('pi-foot') || epi.foot || '오른발';
+    epi.wf = clampInt(val('pi-wf'), 1, 5, 3);
+    epi.grade = val('pi-grade') || epi.grade || '';
+    epi.age = clampInt(val('pi-age'), 5, 40, epi.age || 0);
+    UI.editPlayerId = null; UI.sheet = null;
+    commit('선수 정보를 수정했어요');
+    render(true); return;
+  }
+  if(a === 'save-measure'){
+    var mpl = T().players.find(function(x){ return x.id === id; });
+    if(!mpl) return;
+    var mdate = val('hw-date') || todayStr();
+    var mh = parseFloat(val('hw-h')), mw = parseFloat(val('hw-w'));
+    if(!isFinite(mh) || mh < 80 || mh > 230){ toast('키를 80~230cm 사이 숫자로 입력해 주세요'); return; }
+    if(!isFinite(mw) || mw < 10 || mw > 150){ toast('몸무게를 10~150kg 사이 숫자로 입력해 주세요'); return; }
+    mpl.height = Math.round(mh * 10) / 10; mpl.weight = Math.round(mw * 10) / 10;
+    mpl.history = mpl.history || [];
+    var msnap = {date: mdate, stats: Object.assign({}, mpl.stats), height: mpl.height, weight: mpl.weight, label: '측정'};
+    var midx = -1;
+    for(var mhn = 0; mhn < mpl.history.length; mhn++){ if(mpl.history[mhn].date === mdate && mpl.history[mhn].label === '측정') midx = mhn; }
+    if(midx >= 0) mpl.history[midx] = msnap; else mpl.history.push(msnap);
+    mpl.history.sort(function(x, y){ return String(x.date).localeCompare(String(y.date)); });
+    commit('키 ' + mpl.height + 'cm · 몸무게 ' + mpl.weight + 'kg로 갱신했어요');
+    render(true); return;
+  }
+  if(a === 'edit-note'){
+    var fnr = findNote(id, el.dataset.pid);
+    if(!fnr) return;
+    UI.notePid = fnr.p.id;
+    UI.noteEditId = fnr.n.id;
+    UI.draft = {good: (fnr.n.good || []).slice(), next: (fnr.n.next || []).slice(), share: fnr.n.share || '', memo: fnr.n.memo || '', date: fnr.n.date || todayStr()};
+    render(true);
+    var nfEl = document.querySelector('.nf');
+    if(nfEl && nfEl.scrollIntoView){ try{ nfEl.scrollIntoView({block:'center'}); }catch(e0){} }
+    return;
+  }
+  if(a === 'cancel-note-edit'){ UI.noteEditId = null; UI.draft = emptyDraft(); render(true); return; }
+  if(a === 'del-note'){
+    var dnr = findNote(id, el.dataset.pid);
+    if(!dnr) return;
+    if(!confirm('이 훈련 노트를 삭제할까요?\n학부모 공유 화면에서도 사라지고 되돌릴 수 없어요.')) return;
+    dnr.p.notes = (dnr.p.notes || []).filter(function(n){ return n.id !== id; });
+    if(UI.noteEditId === id){ UI.noteEditId = null; UI.draft = emptyDraft(); }
+    commit('훈련 노트를 삭제했어요');
+    render(true); return;
+  }
+  if(a === 'edit-notice'){
+    var ntm0 = T(); var nn0 = (ntm0.notices || []).find(function(x){ return x.id === id; });
+    if(!nn0) return;
+    UI.noticeEditId = nn0.id; UI.noticeDraft = nn0.text || ''; UI.noticeDate = nn0.date || todayStr();
+    render(true); return;
+  }
+  if(a === 'cancel-notice-edit'){
+    UI.noticeEditId = null; UI.noticeDraft = ''; UI.noticeDate = '';
+    render(true); return;
+  }
+  if(a === 'set-team-kit'){
+    var tkt = T(); tkt.kit = kitDef(el.dataset.v)[0];
+    if(save()) render(true);
+    return;
+  }
+  if(a === 'del-team'){
+    if(S.teams.length <= 1){ toast('마지막 1개 팀은 삭제할 수 없어요 · 새 팀을 먼저 등록해 주세요'); return; }
+    var dtm2 = T();
+    if(!confirm('“' + dtm2.name + '” 팀을 삭제할까요?\n선수 ' + dtm2.players.length + '명의 기록과 일정·공지도 함께 지워지고 되돌릴 수 없어요.')) return;
+    S.teams = S.teams.filter(function(x){ return x.id !== dtm2.id; });
+    S.activeTeamId = S.teams[0].id;
+    resetTeamUI();
+    commit('“' + dtm2.name + '” 팀을 삭제했어요');
+    render(); return;
+  }
   if(a === 'open-staff'){ UI.sheet = 'staff'; renderSheet(); return; }
   if(a === 'staff-invite'){
     var it = T(); var sn = (val('st-name') || '').trim(), se = (val('st-email') || '').trim();
@@ -2771,17 +3052,19 @@ document.addEventListener('click', function(e){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(se)){ toast('이메일 주소를 정확히 입력해 주세요'); var e2 = $('st-email'); if(e2) e2.focus(); return; }
     if(it.staff.some(function(s){ return s.email && s.email.toLowerCase() === se.toLowerCase() && s.status !== 'revoked'; })){ toast('이미 초대된 이메일이에요'); return; }
     it.staff.push({id:'s' + Date.now().toString(36), name: sn, email: se, role: val('st-role') || '코치', status: 'pending', invitedAt: todayStr()});
-    save(); render(true); toast('“' + sn + '” 코치에게 초대를 보냈어요 (승인 대기)');
+    commit('“' + sn + '” 코치를 목록에 추가했어요 (서버 연동 전 데모 · 실제 메일은 발송되지 않아요)');
+    render(true);
     return;
   }
   if(a === 'staff-approve' || a === 'staff-revoke' || a === 'staff-reinvite' || a === 'staff-cancel'){
     var stt = T(); var sm = stt.staff.find(function(s){ return s.id === id && s.status !== 'owner'; });
     if(!sm) return;
-    if(a === 'staff-approve'){ sm.status = 'approved'; toast('“' + sm.name + '” 코치 참여를 승인했어요'); }
-    else if(a === 'staff-revoke'){ sm.status = 'revoked'; toast('“' + sm.name + '” 코치의 권한을 해제했어요'); }
-    else if(a === 'staff-reinvite'){ sm.status = 'pending'; toast('“' + sm.name + '” 코치를 다시 초대했어요'); }
-    else { stt.staff = stt.staff.filter(function(s){ return s.id !== id; }); toast('초대를 취소했어요'); }
-    save(); render(true); return;
+    var smsg = '';
+    if(a === 'staff-approve'){ sm.status = 'approved'; smsg = '“' + sm.name + '” 코치 참여를 승인했어요 (데모)'; }
+    else if(a === 'staff-revoke'){ sm.status = 'revoked'; smsg = '“' + sm.name + '” 코치의 권한을 해제했어요 (데모)'; }
+    else if(a === 'staff-reinvite'){ sm.status = 'pending'; smsg = '“' + sm.name + '” 코치를 다시 초대했어요 (데모)'; }
+    else { stt.staff = stt.staff.filter(function(s){ return s.id !== id; }); smsg = '초대를 취소했어요'; }
+    commit(smsg); render(true); return;
   }
   if(a === 'delete-player'){
     var dt = T(); var dp = dt.players.find(function(x){ return x.id === id; });
@@ -2790,9 +3073,10 @@ document.addEventListener('click', function(e){
     dt.players = dt.players.filter(function(x){ return x.id !== id; });
     dt.events.forEach(function(e){ if(e.att && (id in e.att)) delete e.att[id]; });
     if(UI.detailId === id) UI.detailId = null;
-    if(UI.notePid === id){ UI.notePid = (dt.players[0] || {}).id || null; UI.draft = {good: [], next: [], memo: '', share: ''}; }
+    if(UI.notePid === id){ UI.notePid = (dt.players[0] || {}).id || null; UI.draft = emptyDraft(); UI.noteEditId = null; }
+    if(UI.noteEditId && !findNote(UI.noteEditId)){ UI.noteEditId = null; UI.draft = emptyDraft(); }
     if(UI.previewId === id) UI.previewId = (dt.players[0] || {}).id || null;
-    save(); render(); toast('“' + dp.name + '” 선수를 삭제했어요');
+    commit('“' + dp.name + '” 선수를 삭제했어요'); render();
     return;
   }
   if(a === 'open-detail'){
@@ -2828,11 +3112,21 @@ document.addEventListener('click', function(e){
     if(!p) return;
     var d = UI.draft;
     var share = (d.share || '').trim(), memo = (d.memo || '').trim();
+    var ndate = d.date || todayStr();
     if(!d.good.length && !d.next.length && !share && !memo){ toast('잘한 점 태그나 한 줄 메모를 먼저 적어 주세요'); return; }
     p.notes = p.notes || [];
-    p.notes.unshift({id:'n' + Date.now().toString(36), date: todayStr(), good: d.good.slice(), next: d.next.slice(), share: share, memo: memo});
-    UI.draft = {good: [], next: [], memo: '', share: ''};
-    save(); render(true); toast('30초 훈련 노트를 저장했어요'); return;
+    if(UI.noteEditId){
+      var enote = p.notes.find(function(x){ return x.id === UI.noteEditId; });
+      if(enote){ enote.date = ndate; enote.good = d.good.slice(); enote.next = d.next.slice(); enote.share = share; enote.memo = memo; }
+      UI.noteEditId = null;
+      UI.draft = emptyDraft();
+      commit('훈련 노트를 수정했어요');
+      render(true); return;
+    }
+    p.notes.push({id: uid('n'), date: ndate, good: d.good.slice(), next: d.next.slice(), share: share, memo: memo});
+    UI.draft = emptyDraft();
+    commit('30초 훈련 노트를 저장했어요 · ' + fmtMD(ndate));
+    render(true); return;
   }
   if(a === 'snap'){
     var sp = T().players.find(function(x){ return x.id === id; });
@@ -2844,7 +3138,7 @@ document.addEventListener('click', function(e){
     for(var j=0;j<sp.history.length;j++){ if(sp.history[j].date === today && sp.history[j].label === label) idx = j; }
     if(idx >= 0) sp.history[idx] = snap; else sp.history.push(snap);
     sp.history.sort(function(x,y){ return x.date.localeCompare(y.date); });
-    save(); render(true); toast(label + ' 기록을 저장했어요 (' + fmtDot(today) + ')'); return;
+    commit(label + ' 기록을 저장했어요 (' + fmtDot(today) + ')'); render(true); return;
   }
   if(a === 'png'){
     var pp = T().players.find(function(x){ return x.id === (id || UI.previewId || UI.detailId); }) || curPlayer();
@@ -2860,7 +3154,7 @@ document.addEventListener('click', function(e){
     var pd = T().players.find(function(x){ return x.id === id; });
     if(!pd || !pd.photo) return;
     delete pd.photo;
-    save(); render(true); toast('선수 사진을 삭제했어요');
+    commit('선수 사진을 삭제했어요'); render(true);
     return;
   }
   if(a === 'add-photo-pick'){
@@ -2887,16 +3181,16 @@ document.addEventListener('click', function(e){
     var tv = el.dataset.v;
     if(tv === 'auto') delete tpp.cardStyle;
     else if(tv === 'silver' || tv === 'gold' || tv === 'diamond') tpp.cardStyle = tv;
-    save(); render(true);
-    toast(tv === 'auto' ? ('카드 등급: 자동 (' + TIER_NAME[tierOf(tpp)] + ' ' + TIER_ENH[tierOf(tpp)] + ')') : ('카드 등급: ' + TIER_NAME[tv] + ' ' + TIER_ENH[tv]));
+    commit(tv === 'auto' ? ('카드 등급: 자동 (' + TIER_NAME[tierOf(tpp)] + ' ' + TIER_ENH[tierOf(tpp)] + ')') : ('카드 등급: ' + TIER_NAME[tv] + ' ' + TIER_ENH[tv]));
+    render(true);
     return;
   }
   if(a === 'set-tone'){
     var tnp = T().players.find(function(x){ return x.id === id; });
     if(!tnp) return;
     tnp.tone = el.dataset.v === 'color' ? 'color' : 'mono';
-    save(); render(true);
-    toast(tnp.tone === 'mono' ? '인물 톤: 아이콘 톤 (세피아·모노)' : '인물 톤: 원본 컬러');
+    commit(tnp.tone === 'mono' ? '인물 톤: 아이콘 톤 (세피아·모노)' : '인물 톤: 원본 컬러');
+    render(true);
     return;
   }
   if(a === 'set-wf'){
@@ -2908,10 +3202,19 @@ document.addEventListener('click', function(e){
   if(a === 'add-notice'){
     var ntxt = (UI.noticeDraft || '').trim();
     if(!ntxt){ toast('공지 내용을 입력해 주세요'); var nta = $('noticeText'); if(nta) nta.focus(); return; }
+    var ndt = UI.noticeDate || todayStr();
     var ntm = T(); ntm.notices = ntm.notices || [];
-    ntm.notices.unshift({id:'g' + Date.now().toString(36), date: todayStr(), text: ntxt});
-    UI.noticeDraft = '';
-    save(); render(true); toast('팀 공지사항을 올렸어요');
+    if(UI.noticeEditId){
+      var en01 = ntm.notices.find(function(x){ return x.id === UI.noticeEditId; });
+      if(en01){ en01.text = ntxt; en01.date = ndt; }
+      UI.noticeEditId = null; UI.noticeDraft = ''; UI.noticeDate = '';
+      commit('공지사항을 수정했어요 · ' + fmtMD(ndt));
+      render(true); return;
+    }
+    ntm.notices.unshift({id: uid('g'), date: ndt, text: ntxt});
+    UI.noticeDraft = ''; UI.noticeDate = '';
+    commit('팀 공지사항을 올렸어요');
+    render(true);
     return;
   }
   if(a === 'del-notice'){
@@ -2920,7 +3223,8 @@ document.addEventListener('click', function(e){
     if(!dn) return;
     if(!confirm('이 공지사항을 삭제할까요?')) return;
     dnt.notices = dnt.notices.filter(function(x){ return x.id !== id; });
-    save(); render(true); toast('공지사항을 삭제했어요');
+    if(UI.noticeEditId === id){ UI.noticeEditId = null; UI.noticeDraft = ''; UI.noticeDate = ''; }
+    commit('공지사항을 삭제했어요'); render(true);
     return;
   }
   if(a === 'sel-ev'){ UI.evId = id; render(true); return; }
@@ -2945,19 +3249,18 @@ document.addEventListener('click', function(e){
     var name = (val('t-name') || '').trim();
     if(!name){ toast('팀 이름을 입력해 주세요'); var tn = $('t-name'); if(tn) tn.focus(); return; }
     var nt = {
-      id: 't' + Date.now().toString(36),
-      name: name, age: val('t-age') || 'U-12', area: (val('t-area') || '').trim(), coach: (val('t-coach') || '').trim(), kit: 'emerald',
+      id: uid('t'),
+      name: name, age: val('t-age') || 'U-12', area: (val('t-area') || '').trim(), coach: (val('t-coach') || '').trim(), kit: (UI.newTeamKit || 'emerald'),
       players: [], events: [], notices: [],
-      staff: [{id:'s' + Date.now().toString(36), name: (val('t-coach') || '').trim() || '총감독', email:'', role:'총감독', status:'owner'}]
+      staff: [{id: uid('s'), name: (val('t-coach') || '').trim() || '총감독', email:'', role:'총감독', status:'owner'}]
     };
     S.teams.push(nt);
     S.activeTeamId = nt.id;
-    save();
     UI.sheet = null;
-    UI.detailId = null; UI.evId = null; UI.notePid = null; UI.draft = {good: [], next: [], memo: '', share: ''};
-    UI.pos = '전체'; UI.cond = '전체'; UI.tab = 'roster';
+    resetTeamUI();
+    UI.tab = 'roster';
+    commit('“' + name + '” 팀을 등록했어요');
     render();
-    toast('“' + name + '” 팀을 등록했어요');
     return;
   }
   if(a === 'add-player'){
@@ -2966,7 +3269,7 @@ document.addEventListener('click', function(e){
     var stats = {}; ST.forEach(function(pair){ stats[pair[0]] = +val('as-' + pair[0]) || 50; });
     var h = +val('f-h') || 0, w = +val('f-w') || 0;
     var np = {
-      id: 'p' + Date.now().toString(36), name: nm, num: +val('f-num') || 0, pos: val('f-pos') || 'MF', foot: val('f-foot') || '오른발',
+      id: uid('p'), name: nm, num: +val('f-num') || 0, pos: val('f-pos') || 'MF', foot: val('f-foot') || '오른발',
       grade: val('f-grade') || '초6', age: +val('f-age') || 0, height: h, weight: w,
       stats: stats, injury: {status: 'ok', part: '', returnDate: ''},
       wf: 3, tone: 'mono', cardStyle: 'auto',
@@ -2977,11 +3280,11 @@ document.addEventListener('click', function(e){
     UI.newPhoto = null;
     /* 확장 메모: 나중에 유료 구독 인원 제한을 넣게 되면 여기서 팀 선수 수를 확인하는 안내 모달을 띄우면 된다. 지금은 무제한 무료. */
     T().players.push(np);
-    save();
     UI.sheet = null; renderSheet();
-    UI.detailId = np.id; setNotePlayer(np.id); UI.tab = 'roster';
+    UI.detailId = np.id; UI.tab = 'roster';
+    UI.notePid = np.id; UI.noteEditId = null; UI.draft = emptyDraft();
+    commit('“' + nm + '” 선수를 추가했어요');
     render();
-    toast('“' + nm + '” 선수를 추가했어요');
     return;
   }
   if(a === 'export-data'){
@@ -3000,11 +3303,10 @@ document.addEventListener('click', function(e){
   if(a === 'reset'){
     if(confirm('샘플 데이터로 초기화할까요? 지금 입력한 내용은 사라져요.')){
       S = makeSample();
-      UI.detailId = null; UI.evId = null; UI.notePid = (T().players[0] || {}).id || null;
-      UI.draft = {good: [], next: [], memo: '', share: ''};
-      UI.pos = '전체'; UI.cond = '전체'; UI.tab = 'roster';
-      if(UI.mode === 'player'){ UI.previewId = (T().players[0] || {}).id || null; syncUrl(); }
-      save(); render(); toast('샘플 데이터로 초기화했어요');
+      resetTeamUI();
+      UI.tab = 'roster';
+      if(UI.mode === 'player'){ syncUrl(); }
+      commit('샘플 데이터로 초기화했어요'); render();
     }
     return;
   }
@@ -3034,7 +3336,9 @@ document.addEventListener('input', function(e){
   }
   if(t.id === 'nfShare'){ UI.draft.share = t.value; return; }
   if(t.id === 'nfMemo'){ UI.draft.memo = t.value; return; }
+  if(t.id === 'nfDate'){ UI.draft.date = t.value || todayStr(); return; }
   if(t.id === 'noticeText'){ UI.noticeDraft = t.value; return; }
+  if(t.id === 'noticeDate'){ UI.noticeDate = t.value; return; }
   if(t.id === 'teamName'){
     T().name = t.value; save();
     var ts = $('teamSel'); if(ts){ var op = ts.querySelector('option[value="' + T().id + '"]'); if(op) op.textContent = t.value; }
@@ -3071,6 +3375,7 @@ document.addEventListener('input', function(e){
 document.addEventListener('change', function(e){
   var t = e.target;
   if(t.id === 'teamSel'){ switchTeam(t.value); return; }
+  if(t.id === 'teamAge'){ T().age = t.value; save(); render(true); return; }
   if(t.id === 'backupFile'){
     var bfile = t.files && t.files[0]; t.value = '';
     if(!bfile) return;
@@ -3084,12 +3389,13 @@ document.addEventListener('change', function(e){
         S = {teams: bd.teams, activeTeamId: bd.activeTeamId || bd.teams[0].id};
         S.teams.forEach(function(tm){
           tm.players = tm.players || []; tm.events = tm.events || []; tm.staff = tm.staff || []; tm.notices = tm.notices || [];
+          tm.events.forEach(function(ev){ if(!ev.att) ev.att = {}; });
         });
         if(!S.teams.some(function(tm){ return tm.id === S.activeTeamId; })) S.activeTeamId = S.teams[0].id;
         SNAP = null; UI.missing = false; UI.sheet = null;
-        UI.detailId = null; UI.evId = null; UI.notePid = (T().players[0] || {}).id || null;
-        UI.pos = '전체'; UI.cond = '전체'; UI.tab = 'roster'; UI.mode = 'coach';
-        save(); syncUrl(); render(); toast('백업 데이터를 불러왔어요');
+        UI.mode = 'coach'; UI.tab = 'roster';
+        resetTeamUI();
+        commit('백업 데이터를 불러왔어요'); syncUrl(); render();
       }catch(err){ toast('백업 파일 형식이 올바르지 않아요'); }
     };
     br.readAsText(bfile);
