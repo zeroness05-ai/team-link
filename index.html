@@ -608,6 +608,28 @@ input[type=range].slider::-moz-range-thumb{width:18px;height:18px;border-radius:
 .demo-banner{font-size:11.5px;font-weight:700;color:#92400E;background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:8px 10px;line-height:1.45}
 .detail-edit{margin-left:auto;padding:5px 10px;font-size:11.5px;border-radius:99px;flex-shrink:0}
 .team-kit-row{display:flex;flex-wrap:wrap;gap:5px}
+/* ---------- v2 UX: 팀 로고 · 스탯 단순화 ---------- */
+.team-pick{display:flex;align-items:center;gap:6px}
+.team-emblem{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;background:rgba(255,255,255,.10);border:1px solid rgba(233,196,106,.45);overflow:hidden}
+.team-emblem.has-logo{background:#fff;padding:1px}
+.team-emblem img{width:100%;height:100%;object-fit:contain;display:block;border-radius:50%}
+.lrow-num.team-lrow-logo.has-logo{background:#fff;border:1px solid var(--line-2);padding:2px;overflow:hidden}
+.lrow-num.team-lrow-logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:6px}
+.logo-edit{display:flex;align-items:center;gap:10px;min-width:0}
+.logo-edit .team-emblem{width:46px;height:46px;font-size:22px;background:#F8FAFC;border:1.5px solid var(--line-2);color:var(--navy-2)}
+.logo-edit .team-emblem.has-logo{padding:2px}
+.logo-acts{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.logo-acts .btn{padding:8px 10px;font-size:12px}
+.logo-hint{font-size:10.5px;font-weight:600;color:var(--t4);line-height:1.4}
+.fc-card .fc-shield img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:1.3cqw;background:#fff;padding:.45cqw;box-sizing:border-box;box-shadow:0 0 0 .32cqw var(--fr3,#E9C46A),0 .5cqw .9cqw rgba(0,0,0,.45)}
+.stat-box{display:flex;flex-direction:column;background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.stat-box-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:3px 0 4px}
+.stat-box-h b{font-size:12.5px;font-weight:800;color:#334155}
+.stat-box-h small{font-size:10.5px;color:var(--t4);font-weight:600}
+.stat-box .sl-row{padding:5px 0}
+.stat-box .sl-row + .sl-row{border-top:1px solid #E9EEF4}
+.stat-box .sl-l{width:48px;font-size:12.5px;font-weight:800;color:#1E293B}
+.stat-box .sl-v{width:28px;font-size:13.5px;font-weight:900}
 </style>
 <style id="tl-supabase-css">
 /* ===== Supabase 실서버 모드 · 로그인 화면 · 약관 모달 · 보호자 동의 ===== */
@@ -673,7 +695,7 @@ var TEAM_LINK_SUPABASE_CONFIG = window.TEAM_LINK_SUPABASE_CONFIG || {
 /* =====================================================================
    Team Link(팀링크) — 축구 클럽·유소년 팀 선수 관리 시안
    - 단일 HTML, 외부 CDN/라이브러리 0개
-   - 지금은 모든 기능이 무료로 열려 있음. 팀 개수·선수 인원 제한 없음.
+   - 모든 기능이 무료로 열려 있음. 팀 개수·선수 인원 제한 없음.
    ===================================================================== */
 
 var ST = [['spd','스피드'],['sht','슈팅'],['pas','패스'],['dri','드리블'],['def','수비'],['phy','피지컬']];
@@ -871,7 +893,7 @@ var UI = {
   evId:null, notePid:null, draft:emptyDraft(),
   compare:true, mode:'coach', previewId:null, sheet:null, linkUrl:'', newPhoto:null, noticeDraft:'',
   missing:false, pngUrl:null, pngName:'',
-  noteEditId:null, noticeEditId:null, noticeDate:'', eventEditId:null, editPlayerId:null, newTeamKit:'emerald'
+  noteEditId:null, noticeEditId:null, noticeDate:'', eventEditId:null, editPlayerId:null, newTeamKit:'emerald', newTeamLogo:null, addAgeManual:false
 };
 
 function T(){ if(SNAP && UI.mode === 'player') return SNAP.team; return S.teams.find(function(t){ return t.id === S.activeTeamId; }) || S.teams[0] || EMPTY_TEAM; }
@@ -943,7 +965,7 @@ function renderHeader(){
       '<div class="brand"><span>⚽</span><span><b>TEAM</b> LINK</span><span class="brand-sub">팀링크</span></div>' +
       (pv
         ? '<span class="hd-team">'+esc(t && t.name || 'Team Link')+'</span>'
-        : '<div class="team-pick"><select class="team-sel" id="teamSel" aria-label="팀 전환">'+opts+'</select></div>') +
+        : '<div class="team-pick">' + teamEmblemHTML(t) + '<select class="team-sel" id="teamSel" aria-label="팀 전환">'+opts+'</select></div>') +
     '</div>' +
     '<div class="hd-r2">' +
       (pv
@@ -982,7 +1004,86 @@ var KITS = [
   ['crimson', '크림슨', '#EF4444'],
   ['sky', '스카이', '#38BDF8']
 ];
-var AGE_OPTS = ['U-8','U-10','U-12','U-14','U-16','일반'];
+var AGE_OPTS = ['U-6','U-8','U-10','U-12','U-14','U-15','U-16','U-17','U-18','U-20','대학','성인(O19)','직장','여성'];
+var GRADE_OPTS = ['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3','대학','성인'];
+var GRADE_AGE = { '초1':7, '초2':8, '초3':9, '초4':10, '초5':11, '초6':12, '중1':13, '중2':14, '중3':15, '고1':16, '고2':17, '고3':18, '대학':20, '성인':25 };
+/* 팀 로고: teamlink_teams 에 logo 컬럼이 없어 기기(localStorage)에 팀 id 별로 저장한다. */
+var TEAM_LOGO_PREFIX = 'teamlink_logo_';
+function teamLogoKey(id){ return TEAM_LOGO_PREFIX + String(id || ''); }
+function teamLogoOf(t){
+  if(!t || !t.id) return '';
+  try{ return localStorage.getItem(teamLogoKey(t.id)) || ''; }catch(e){ return ''; }
+}
+function setTeamLogo(id, data){
+  if(!id) return false;
+  try{
+    if(data) localStorage.setItem(teamLogoKey(id), data);
+    else localStorage.removeItem(teamLogoKey(id));
+    return true;
+  }catch(e){ toast('저장 공간이 부족해 팀 로고를 저장하지 못했어요'); return false; }
+}
+function teamEmblemHTML(t, cls){
+  var lg = teamLogoOf(t);
+  if(lg) return '<span class="' + (cls || 'team-emblem') + ' has-logo"><img src="' + esc(lg) + '" alt="' + esc(((t && t.name) || '팀') + ' 로고') + '"></span>';
+  return '<span class="' + (cls || 'team-emblem') + '" aria-hidden="true">⚽</span>';
+}
+function teamShieldHTML(t, uid){
+  var lg = teamLogoOf(t);
+  if(lg) return '<img src="' + esc(lg) + '" alt="' + esc(((t && t.name) || '팀') + ' 로고') + '">';
+  return teamShieldSVG(t, uid);
+}
+/* 팀 로고 리사이즈: 128×128 정사각 캔버스에 비율 유지로 배치 → WebP(0.85), 미지원 브라우저는 JPEG 폴백 */
+function pickLogo(file, done){
+  if(!file) return;
+  if(file.type && file.type.indexOf('image/') !== 0){ toast('이미지 파일만 올릴 수 있어요'); return; }
+  if(file.size && file.size > 10 * 1024 * 1024){ toast('로고 이미지는 10MB 이하만 올릴 수 있어요'); return; }
+  var reader = new FileReader();
+  reader.onerror = function(){ toast('로고 이미지를 읽지 못했어요'); };
+  reader.onload = function(){
+    var img = new Image();
+    img.onerror = function(){ toast('로고 이미지를 열지 못했어요'); };
+    img.onload = function(){
+      try{
+        var MAX = 128;
+        var sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+        if(!sw || !sh){ toast('로고 이미지를 읽지 못했어요'); return; }
+        var sc = Math.min(MAX / sw, MAX / sh, 1);
+        var dw = Math.max(1, Math.round(sw * sc)), dh = Math.max(1, Math.round(sh * sc));
+        var dx = Math.round((MAX - dw) / 2), dy = Math.round((MAX - dh) / 2);
+        var cv = document.createElement('canvas'); cv.width = MAX; cv.height = MAX;
+        var g = cv.getContext('2d');
+        g.clearRect(0, 0, MAX, MAX);
+        g.drawImage(img, dx, dy, dw, dh);
+        var data = '';
+        try{ data = cv.toDataURL('image/webp', 0.85); }catch(e){ data = ''; }
+        if(!/^data:image\/webp/.test(data)){
+          var cv2 = document.createElement('canvas'); cv2.width = MAX; cv2.height = MAX;
+          var g2 = cv2.getContext('2d');
+          g2.fillStyle = '#0B2444'; g2.fillRect(0, 0, MAX, MAX);
+          g2.drawImage(img, dx, dy, dw, dh);
+          data = cv2.toDataURL('image/jpeg', 0.85);
+        }
+        if(!/^data:image\/(webp|jpeg)/.test(data)){ toast('로고 변환에 실패했어요'); return; }
+        done(data);
+      }catch(err){ toast('로고를 처리하지 못했어요'); }
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function refreshNewTeamLogoUI(){
+  var prev = $('newTeamLogoPrev');
+  if(prev){
+    prev.className = 'team-emblem logo-prev' + (UI.newTeamLogo ? ' has-logo' : '');
+    prev.innerHTML = UI.newTeamLogo ? '<img src="' + esc(UI.newTeamLogo) + '" alt="새 팀 로고 미리보기">' : '⚽';
+  }
+  var acts = $('newTeamLogoActs');
+  if(acts){
+    acts.innerHTML = '<input type="file" accept="image/*" id="t-logo-file" class="photo-file" aria-label="팀 로고 이미지 선택">' +
+      '<button type="button" class="btn ghost" data-action="t-logo-pick">🖼 ' + (UI.newTeamLogo ? '로고 바꾸기' : '로고 올리기') + '</button>' +
+      (UI.newTeamLogo ? '<button type="button" class="btn danger" data-action="t-logo-del">로고 삭제</button>' : '');
+  }
+}
 function poseDef(id){
   for(var i=0;i<POSES.length;i++){ if(POSES[i][0] === id) return POSES[i]; }
   return POSES[0];
@@ -1118,7 +1219,7 @@ function photoControls(p){
         var on = x[0] === curPose;
         return '<button class="pose-chip pose-'+x[0]+' '+(on?'on':'')+'" data-action="set-pose" data-id="'+esc(p.id)+'" data-v="'+x[0]+'" aria-pressed="'+(on?'true':'false')+'">'+x[2]+' '+x[1]+'</button>';
       }).join('') + '</div>' +
-      '<div class="style-lb">유니폼 스타일 <small>팀 컬러 기반</small></div>' +
+      '<div class="style-lb">유니폼 색 <small>카드 유니폼 스타일</small></div>' +
       '<div class="style-chips" role="group" aria-label="유니폼 스타일">' + KITS.map(function(x){
         var on = x[0] === curKit;
         return '<button class="kit-chip kit-'+x[0]+' '+(on?'on':'')+'" data-action="set-kit" data-id="'+esc(p.id)+'" data-v="'+x[0]+'" aria-pressed="'+(on?'true':'false')+'"><i></i>'+x[1]+'</button>';
@@ -1372,7 +1473,7 @@ function fcCard(p){
       '<span class="ovr-num" id="ovrBig">' + ovr(stats) + '</span>' +
       '<span class="fc-pos">' + esc(p.pos || '') + '</span>' +
       '<span class="fc-flag">' + taegukSVG() + '</span>' +
-      '<span class="fc-shield">' + teamShieldSVG(t, uid) + '</span>' +
+      '<span class="fc-shield">' + teamShieldHTML(t, uid) + '</span>' +
     '</div>' +
     '<div class="fc-portrait' + (p.photo ? ' has-img' : '') + '">' + avatarHTML(p, 'fc-face ' + toneCls) + '</div>' +
     '<div class="fc-rcol">' +
@@ -1669,13 +1770,13 @@ function renderDetail(){
       '</div>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="sec-h" style="margin-bottom:4px"><h3>스탯 조정</h3><span class="hint">코치 전용 · 슬라이더 즉시 반영</span></div>' +
-      ST.map(function(pair){
+      '<div class="sec-h" style="margin-bottom:6px"><h3>스탯 조정</h3><span class="hint">슬라이더로 바로 반영</span></div>' +
+      '<div class="stat-box">' + ST.map(function(pair){
         var k = pair[0], n = pair[1];
         return '<div class="sl-row"><span class="sl-l">'+n+'</span>' +
           '<input type="range" class="slider" min="20" max="99" value="'+p.stats[k]+'" data-stat="'+k+'" style="--p:'+pct(p.stats[k])+'" aria-label="'+n+'">' +
           '<b class="sl-v" id="sv-'+k+'">'+p.stats[k]+'</b></div>';
-      }).join('') +
+      }).join('') + '</div>' +
     '</div>' +
     '<div class="card">' +
       '<div class="sec-h" style="margin-bottom:6px"><h3>30초 훈련 노트</h3><span class="hint">'+esc(p.name)+'</span></div>' +
@@ -1838,10 +1939,13 @@ function renderInjury(){
 /* ---------- 더보기 ---------- */
 function renderMore(){
   var t = T();
+  var tlg = teamLogoOf(t);
   var teamRows = S.teams.map(function(x){
     var on = x.id === t.id;
+    var xlg = teamLogoOf(x);
+    var ageTag = (x.age||'팀').replace(/[^0-9A-Za-z가-힣]/g,'').slice(0,4) || '팀';
     return '<div class="team-row '+(on?'on':'')+'">' +
-      '<span class="lrow-num">'+esc((x.age||'팀').replace(/[^0-9A-Za-z가-힣]/g,'').slice(0,4) || '팀')+'</span>' +
+      '<span class="lrow-num team-lrow-logo'+(xlg?' has-logo':'')+'">'+(xlg ? '<img src="'+esc(xlg)+'" alt="'+esc(x.name)+' 로고">' : esc(ageTag))+'</span>' +
       '<span class="tr-main"><b>'+esc(x.name)+'</b><small>선수 '+x.players.length+'명 · 일정 '+x.events.length+'개'+(x.area?' · '+esc(x.area):'')+'</small></span>' +
       (on ? '<span class="tr-now">현재 팀</span>' : '<button class="btn tiny" data-action="switch-team" data-id="'+esc(x.id)+'">전환</button>') +
     '</div>';
@@ -1869,14 +1973,19 @@ function renderMore(){
         '<label class="field"><span>감독·코치</span><input class="inp" id="teamCoach" value="'+esc(t.coach||'')+'" maxlength="20" placeholder="예: 코치 김코치"></label>' +
       '</div>' +
       '<label class="field"><span>활동 지역</span><input class="inp" id="teamArea" value="'+esc(t.area||'')+'" maxlength="30" placeholder="예: 경기 광주시"></label>' +
-      '<div class="field"><span>팀 컬러 <small style="font-weight:600;color:var(--t4)">엠블럼·유니폼 기본색</small></span>' +
-        '<div class="team-kit-row" role="group" aria-label="팀 컬러">'+KITS.map(function(x){
-          var on = (t.kit || 'emerald') === x[0];
-          return '<button class="kit-chip kit-'+x[0]+' '+(on?'on':'')+'" data-action="set-team-kit" data-v="'+x[0]+'" aria-pressed="'+(on?'true':'false')+'"><i></i>'+x[1]+'</button>';
-        }).join('')+'</div>' +
+      '<div class="field"><span>팀 로고 <small style="font-weight:600;color:var(--t4)">엠블럼 · 선수 카드 표시</small></span>' +
+        '<div class="logo-edit">' +
+          '<span class="team-emblem logo-prev'+(tlg?' has-logo':'')+'" id="teamLogoPrev">'+(tlg ? '<img src="'+esc(tlg)+'" alt="'+esc(t.name)+' 로고">' : '⚽')+'</span>' +
+          '<div class="logo-acts" id="teamLogoActs">' +
+            '<input type="file" accept="image/*" id="teamLogoFile" class="photo-file" aria-label="팀 로고 이미지 선택">' +
+            '<button type="button" class="btn ghost" data-action="team-logo-pick">🖼 '+(tlg ? '로고 바꾸기' : '로고 올리기')+'</button>' +
+            (tlg ? '<button type="button" class="btn danger" data-action="team-logo-del">로고 삭제</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<small class="logo-hint">정사각형 이미지 권장 · 로고는 이 기기에 저장돼요</small>' +
       '</div>' +
       ((CLOUD_ACTIVE && t.ownerId && (!CLOUD.user || t.ownerId !== CLOUD.user.id)) ? '<p class="hint">팀 삭제는 팀 총감독만 할 수 있어요.</p>' : '<button class="btn danger wide" data-action="del-team">🗑 이 팀 삭제</button>') +
-      '<p class="hint">팀 이름·연령대·감독·지역·컬러는 바꾸는 즉시 저장돼요. 팀이 2개 이상일 때만 삭제할 수 있어요.</p>' +
+      '<p class="hint">팀 이름·연령대·감독·지역은 바꾸는 즉시 저장돼요. 팀이 2개 이상일 때만 삭제할 수 있어요.</p>' +
     '</div>' +
     '<div class="mcard">' +
       '<div class="mcard-h">감독·코치 공동 관리 <small>스태프</small></div>' +
@@ -2732,22 +2841,24 @@ function renderSheet(){
           '<div class="frow3">' +
             '<label class="flabel">포지션<select class="inp" id="f-pos">'+POSITIONS.map(function(x){ return '<option>'+x+'</option>'; }).join('')+'</select></label>' +
             '<label class="flabel">주발<select class="inp" id="f-foot"><option>오른발</option><option>왼발</option><option>양발</option></select></label>' +
-            '<label class="flabel">학년<select class="inp" id="f-grade">'+['초1','초2','초3','초4','초5','초6','중1'].map(function(x){ return '<option'+(x==='초6'?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></label>' +
+            '<label class="flabel">학년<select class="inp" id="f-grade">'+GRADE_OPTS.map(function(x){ return '<option'+(x==='초6'?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></label>' +
           '</div>' +
           '<div class="frow3">' +
-            '<label class="flabel">나이<input class="inp" id="f-age" type="number" min="5" max="19" value="12"></label>' +
+            '<label class="flabel">나이<input class="inp" id="f-age" type="number" min="5" max="99" value="12"></label>' +
             '<label class="flabel">키(cm)<input class="inp" id="f-h" type="number" min="100" max="220" value="150"></label>' +
             '<label class="flabel">몸무게(kg)<input class="inp" id="f-w" type="number" min="20" max="120" value="42"></label>' +
           '</div>' +
-          '<div class="nf-lb">처음 스탯 <small>포지션을 고르면 기본값이 들어가요 · 나중에 상세에서 조정</small></div>' +
-          ST.map(function(pair, i){
-            var k = pair[0], n = pair[1];
-            return '<div class="sl-row"><span class="sl-l">'+n+'</span>' +
-              '<input type="range" class="slider" id="as-'+k+'" min="20" max="99" value="'+pre[i]+'" style="--p:'+pct(pre[i])+'" aria-label="처음 '+n+'">' +
-              '<b class="sl-v" id="asv-'+k+'">'+pre[i]+'</b></div>';
-          }).join('') +
+          '<div class="stat-box">' +
+            '<div class="stat-box-h"><b>처음 스탯</b><small>포지션 기본값 자동</small></div>' +
+            ST.map(function(pair, i){
+              var k = pair[0], n = pair[1];
+              return '<div class="sl-row"><span class="sl-l">'+n+'</span>' +
+                '<input type="range" class="slider" id="as-'+k+'" min="20" max="99" value="'+pre[i]+'" style="--p:'+pct(pre[i])+'" aria-label="처음 '+n+'">' +
+                '<b class="sl-v" id="asv-'+k+'">'+pre[i]+'</b></div>';
+            }).join('') +
+          '</div>' +
           '<button class="btn em wide" data-action="add-player">선수 추가하기</button>' +
-          '<p class="sheet-note">Team Link는 지금 모든 기능이 무료예요. 팀·선수 인원 제한 없이 추가할 수 있어요.</p>' +
+          '<p class="sheet-note">Team Link는 모든 기능이 무료예요. 팀·선수 인원 제한 없이 추가할 수 있어요.</p>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -2758,14 +2869,21 @@ function renderSheet(){
         '<div class="sheet-body">' +
           '<label class="flabel">팀 이름<input class="inp" id="t-name" placeholder="예: 광주 유소년 FC (U-12)" maxlength="40"></label>' +
           '<div class="frow">' +
-            '<label class="flabel">연령대<select class="inp" id="t-age"><option>U-8</option><option>U-10</option><option selected>U-12</option><option>U-14</option><option>U-16</option><option>일반</option></select></label>' +
+            '<label class="flabel">연령대<select class="inp" id="t-age">'+AGE_OPTS.map(function(x){ return '<option'+(x==='U-12'?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></label>' +
             '<label class="flabel">감독·코치<input class="inp" id="t-coach" placeholder="예: 코치 김코치" maxlength="20"></label>' +
           '</div>' +
           '<label class="flabel">활동 지역<input class="inp" id="t-area" placeholder="예: 경기 광주시 탄벌동" maxlength="30"></label>' +
-          '<div class="flabel">팀 컬러<div class="team-kit-row" role="group" aria-label="팀 컬러" style="margin-top:4px">' + KITS.map(function(x){
-            var on = (UI.newTeamKit || 'emerald') === x[0];
-            return '<button type="button" class="kit-chip kit-'+x[0]+' '+(on?'on':'')+'" data-action="nk-kit" data-v="'+x[0]+'" aria-pressed="'+(on?'true':'false')+'"><i></i>'+x[1]+'</button>';
-          }).join('') + '</div></div>' +
+          '<div class="flabel">팀 로고 (선택)' +
+            '<div class="logo-edit">' +
+              '<span class="team-emblem logo-prev'+(UI.newTeamLogo?' has-logo':'')+'" id="newTeamLogoPrev">'+(UI.newTeamLogo ? '<img src="'+esc(UI.newTeamLogo)+'" alt="새 팀 로고 미리보기">' : '⚽')+'</span>' +
+              '<div class="logo-acts" id="newTeamLogoActs">' +
+                '<input type="file" accept="image/*" id="t-logo-file" class="photo-file" aria-label="팀 로고 이미지 선택">' +
+                '<button type="button" class="btn ghost" data-action="t-logo-pick">🖼 '+(UI.newTeamLogo ? '로고 바꾸기' : '로고 올리기')+'</button>' +
+                (UI.newTeamLogo ? '<button type="button" class="btn danger" data-action="t-logo-del">로고 삭제</button>' : '') +
+              '</div>' +
+            '</div>' +
+            '<small class="logo-hint">정사각형 이미지 권장 · 로고는 이 기기에 저장돼요</small>' +
+          '</div>' +
           '<button class="btn em wide" data-action="add-team">팀 등록하기</button>' +
           '<p class="sheet-note">등록한 팀은 위쪽 <b>팀 선택 드롭다운</b>과 더보기 &gt; 팀 관리에서 언제든 전환할 수 있어요. 팀 개수는 무제한 무료예요.</p>' +
         '</div>' +
@@ -2801,7 +2919,7 @@ function renderSheet(){
   } else if(UI.sheet === 'playerInfo'){
     var ep = T().players.find(function(x){ return x.id === UI.editPlayerId; });
     if(!ep){ sh.innerHTML = ''; return; }
-    var grades = ['초1','초2','초3','초4','초5','초6','중1','중2','중3'];
+    var grades = GRADE_OPTS.slice();
     if(grades.indexOf(ep.grade) < 0) grades.unshift(ep.grade || '초6');
     var poss = POSITIONS.slice(); if(poss.indexOf(ep.pos) < 0) poss.unshift(ep.pos || 'MF');
     var feet = ['오른발','왼발','양발']; if(feet.indexOf(ep.foot) < 0) feet.unshift(ep.foot || '오른발');
@@ -2822,7 +2940,7 @@ function renderSheet(){
           '<div class="frow3">' +
             '<label class="flabel">약발<select class="inp" id="pi-wf">'+[1,2,3,4,5].map(function(i){ return '<option value="'+i+'"'+(i===wfv?' selected':'')+'>'+i+'★</option>'; }).join('')+'</select></label>' +
             '<label class="flabel">학년<select class="inp" id="pi-grade">'+grades.map(function(x){ return '<option'+(x===ep.grade?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select></label>' +
-            '<label class="flabel">나이<input class="inp" id="pi-age" type="number" min="5" max="30" value="'+esc(ep.age||'')+'"></label>' +
+            '<label class="flabel">나이<input class="inp" id="pi-age" type="number" min="5" max="99" value="'+esc(ep.age||'')+'"></label>' +
           '</div>' +
           '<button class="btn em wide" data-action="save-player-info">정보 수정 저장</button>' +
           '<p class="sheet-note">이름·번호·포지션·주발·약발·학년·나이만 바뀌어요. 기존 훈련 노트·성장 기록·사진·스탯은 그대로 유지돼요.</p>' +
@@ -3025,14 +3143,18 @@ document.addEventListener('click', function(e){
   if(a === 'chip-pos'){ UI.pos = el.dataset.v; render(true); return; }
   if(a === 'chip-cond'){ UI.cond = el.dataset.v; render(true); return; }
   if(a === 'toggle-grid'){ UI.grid = !UI.grid; render(true); return; }
-  if(a === 'open-add'){ UI.newPhoto = null; UI.sheet = 'add'; renderSheet(); return; }
-  if(a === 'open-team'){ UI.newTeamKit = 'emerald'; UI.sheet = 'team'; renderSheet(); return; }
-  if(a === 'nk-kit'){
-    UI.newTeamKit = kitDef(el.dataset.v)[0];
-    var nkc = el.parentNode ? el.parentNode.querySelectorAll('[data-action="nk-kit"]') : [];
-    for(var nki = 0; nki < nkc.length; nki++){ var nkon = nkc[nki] === el; nkc[nki].classList.toggle('on', nkon); nkc[nki].setAttribute('aria-pressed', nkon ? 'true' : 'false'); }
-    return;
+  if(a === 'open-add'){ UI.newPhoto = null; UI.addAgeManual = false; UI.sheet = 'add'; renderSheet(); return; }
+  if(a === 'open-team'){ UI.newTeamLogo = null; UI.sheet = 'team'; renderSheet(); return; }
+  if(a === 'team-logo-pick'){ var tli = $('teamLogoFile'); if(tli) tli.click(); return; }
+  if(a === 'team-logo-del'){
+    var tlT = T();
+    if(!tlT || !tlT.id) return;
+    setTeamLogo(tlT.id, '');
+    toast('팀 로고를 삭제했어요');
+    render(true); return;
   }
+  if(a === 't-logo-pick'){ var tli2 = $('t-logo-file'); if(tli2) tli2.click(); return; }
+  if(a === 't-logo-del'){ UI.newTeamLogo = null; refreshNewTeamLogoUI(); toast('로고를 뺐어요'); return; }
   if(a === 'open-ev'){ UI.eventEditId = null; UI.sheet = 'event'; renderSheet(); return; }
   if(a === 'edit-ev'){
     if(!T().events.some(function(x){ return x.id === id; })) return;
@@ -3089,7 +3211,7 @@ document.addEventListener('click', function(e){
     epi.foot = val('pi-foot') || epi.foot || '오른발';
     epi.wf = clampInt(val('pi-wf'), 1, 5, 3);
     epi.grade = val('pi-grade') || epi.grade || '';
-    epi.age = clampInt(val('pi-age'), 5, 40, epi.age || 0);
+    epi.age = clampInt(val('pi-age'), 5, 99, epi.age || 0);
     UI.editPlayerId = null; UI.sheet = null;
     commit('선수 정보를 수정했어요');
     render(true); return;
@@ -3141,11 +3263,6 @@ document.addEventListener('click', function(e){
   if(a === 'cancel-notice-edit'){
     UI.noticeEditId = null; UI.noticeDraft = ''; UI.noticeDate = '';
     render(true); return;
-  }
-  if(a === 'set-team-kit'){
-    var tkt = T(); tkt.kit = kitDef(el.dataset.v)[0];
-    if(save()) render(true);
-    return;
   }
   if(a === 'del-team'){
     if(S.teams.length <= 1){ toast('마지막 1개 팀은 삭제할 수 없어요 · 새 팀을 먼저 등록해 주세요'); return; }
@@ -3362,10 +3479,12 @@ document.addEventListener('click', function(e){
     if(!name){ toast('팀 이름을 입력해 주세요'); var tn = $('t-name'); if(tn) tn.focus(); return; }
     var nt = {
       id: uid('t'),
-      name: name, age: val('t-age') || 'U-12', area: (val('t-area') || '').trim(), coach: (val('t-coach') || '').trim(), kit: (UI.newTeamKit || 'emerald'),
+      name: name, age: val('t-age') || 'U-12', area: (val('t-area') || '').trim(), coach: (val('t-coach') || '').trim(), kit: 'emerald',
       players: [], events: [], notices: [],
       staff: [{id: uid('s'), name: (val('t-coach') || '').trim() || '총감독', email:'', role:'총감독', status:'owner'}]
     };
+    if(UI.newTeamLogo) setTeamLogo(nt.id, UI.newTeamLogo);
+    UI.newTeamLogo = null;
     S.teams.push(nt);
     S.activeTeamId = nt.id;
     UI.sheet = null;
@@ -3429,6 +3548,7 @@ document.addEventListener('click', function(e){
 document.addEventListener('input', function(e){
   var t = e.target;
   if(CLOUD_ACTIVE && cloudInput(t)) return;
+  if(t.id === 'f-age'){ UI.addAgeManual = true; return; }
   if(t.matches && t.matches('input[data-stat]')){
     var p = curDetail(); if(!p) return;
     var k = t.dataset.stat;
@@ -3489,6 +3609,11 @@ document.addEventListener('change', function(e){
   if(t.id === 'teamSel'){ switchTeam(t.value); return; }
   if(CLOUD_ACTIVE && cloudChange(t)) return;
   if(t.id === 'teamAge'){ T().age = t.value; save(); render(true); return; }
+  if(t.id === 'f-grade'){
+    var gAge = GRADE_AGE[t.value];
+    if(gAge && !UI.addAgeManual){ var faEl = $('f-age'); if(faEl) faEl.value = gAge; }
+    return;
+  }
   if(t.id === 'backupFile'){
     var bfile = t.files && t.files[0]; t.value = '';
     if(!bfile) return;
@@ -3536,6 +3661,30 @@ document.addEventListener('change', function(e){
       UI.newPhoto = data;
       refreshAddPhotoUI();
       toast('사진을 준비했어요 · 선수 추가하기를 누르면 함께 저장돼요');
+    });
+    return;
+  }
+  if(t.id === 'teamLogoFile'){
+    var tlf = t.files && t.files[0];
+    t.value = '';
+    if(!tlf) return;
+    var tlTeam = T();
+    if(!tlTeam || !tlTeam.id) return;
+    pickLogo(tlf, function(data){
+      if(!setTeamLogo(tlTeam.id, data)) return;
+      toast('팀 로고를 등록했어요');
+      render(true);
+    });
+    return;
+  }
+  if(t.id === 't-logo-file'){
+    var tlf2 = t.files && t.files[0];
+    t.value = '';
+    if(!tlf2) return;
+    pickLogo(tlf2, function(data){
+      UI.newTeamLogo = data;
+      refreshNewTeamLogoUI();
+      toast('로고를 준비했어요 · 팀 등록하기를 누르면 함께 저장돼요');
     });
     return;
   }
@@ -4234,7 +4383,7 @@ function cloudClick(e, el, a, id){
      a === 'tab' || a === 'mode' || a === 'edit-note' || a === 'cancel-note-edit' || a === 'edit-notice' ||
      a === 'cancel-notice-edit' || a === 'tag' || a === 'open-detail' || a === 'back' || a === 'switch-team' ||
      a === 'preview' || a === 'toggle-compare' || a === 'edit-player' || a === 'sel-ev' || a === 'note-player' ||
-     a === 'chip-pos' || a === 'chip-cond' || a === 'toggle-grid' || a === 'nk-kit' || a === 'add-photo-pick' ||
+     a === 'chip-pos' || a === 'chip-cond' || a === 'toggle-grid' || a === 'add-photo-pick' ||
      a === 'add-photo-del' || a === 'export-data'){
     return false; /* 기존 UI 동작 그대로 사용 */
   }
@@ -4244,11 +4393,13 @@ function cloudClick(e, el, a, id){
   if(a === 'add-team'){
     var tname = (val('t-name') || '').trim();
     if(!tname){ toast('팀 이름을 입력해 주세요'); var tn = $('t-name'); if(tn) tn.focus(); return true; }
-    var tPayload = { owner_id: CLOUD.user.id, name: tname, age_group: val('t-age') || 'U-12', region: (val('t-area') || '').trim(), coach_name: (val('t-coach') || '').trim(), color: UI.newTeamKit || 'emerald' };
+    var tPayload = { owner_id: CLOUD.user.id, name: tname, age_group: val('t-age') || 'U-12', region: (val('t-area') || '').trim(), coach_name: (val('t-coach') || '').trim(), color: 'emerald' };
     CLOUD.db.from('teamlink_teams').insert(tPayload).select('id').single().then(function(r){
       if(cErr(r, '팀 등록')) return;
       var newTid = r.data && r.data.id;
       UI.sheet = null;
+      if(newTid && UI.newTeamLogo) setTeamLogo(newTid, UI.newTeamLogo);
+      UI.newTeamLogo = null;
       if(newTid){ try{ localStorage.setItem('teamlink_cloud_active', newTid); }catch(e0){} }
       try{ UI.tab = 'roster'; UI.detailId = null; }catch(e1){}
       resetTeamUI();
@@ -4269,16 +4420,6 @@ function cloudClick(e, el, a, id){
     });
     return true;
   }
-  if(a === 'set-team-kit'){
-    var kitv = kitDef(el.dataset.v)[0];
-    T().kit = kitv;
-    CLOUD.db.from('teamlink_teams').update({ color: kitv }).eq('id', T().id).then(function(r){
-      if(cErr(r, '팀 컬러 저장')) return;
-      return cloudLoad(true);
-    });
-    return true;
-  }
-
   /* ----- 일정 · 출석 ----- */
   if(a === 'save-event'){
     var evdate = (val('ev-date') || '').trim() || todayStr();
@@ -4348,7 +4489,7 @@ function cloudClick(e, el, a, id){
   if(a === 'add-player'){
     var nm = (val('f-name') || '').trim();
     if(!nm){ toast('선수 이름을 입력해 주세요'); var fn = $('f-name'); if(fn) fn.focus(); return true; }
-    var nAge = clampInt(val('f-age'), 5, 30, 0);
+    var nAge = clampInt(val('f-age'), 5, 99, 0);
     var nConsent = !!($('f-consent') && $('f-consent').checked);
     if(UI.newPhoto && nAge < 14 && !nConsent){ toast('만 14세 미만 선수의 사진 등록에는 보호자(법정대리인) 동의 확인이 필요해요'); return true; }
     var nStats = {}; ST.forEach(function(pair){ nStats[pair[0]] = +val('as-' + pair[0]) || 50; });
@@ -4379,7 +4520,7 @@ function cloudClick(e, el, a, id){
     if(!epi){ UI.sheet = null; renderSheet(); return true; }
     var pinm = (val('pi-name') || '').trim();
     if(!pinm){ toast('선수 이름을 입력해 주세요'); var pinf = $('pi-name'); if(pinf) pinf.focus(); return true; }
-    var piPatch = { name: pinm, en_name: (val('pi-en') || '').trim(), num: clampInt(val('pi-num'), 0, 999, 0), pos: val('pi-pos') || epi.pos || 'MF', foot: val('pi-foot') || epi.foot || '오른발', weak_foot: clampInt(val('pi-wf'), 1, 5, 3), grade: val('pi-grade') || epi.grade || '', age: clampInt(val('pi-age'), 5, 40, epi.age || 0) };
+    var piPatch = { name: pinm, en_name: (val('pi-en') || '').trim(), num: clampInt(val('pi-num'), 0, 999, 0), pos: val('pi-pos') || epi.pos || 'MF', foot: val('pi-foot') || epi.foot || '오른발', weak_foot: clampInt(val('pi-wf'), 1, 5, 3), grade: val('pi-grade') || epi.grade || '', age: clampInt(val('pi-age'), 5, 99, epi.age || 0) };
     CLOUD.db.from('teamlink_players').update(piPatch).eq('id', epi.id).then(function(r){
       if(cErr(r, '선수 정보 수정')) return;
       UI.editPlayerId = null; UI.sheet = null;
