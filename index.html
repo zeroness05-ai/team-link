@@ -2966,6 +2966,13 @@ function switchTeam(id){
   toast('“' + T().name + '” 팀으로 전환했어요');
 }
 
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' || !e.target || e.target.id !== 'shareOpenInput') return;
+  e.preventDefault();
+  var sb = document.querySelector('[data-action="open-share-link"]');
+  if(sb && sb.click) sb.click();
+});
+
 document.addEventListener('click', function(e){
   var el = e.target.closest ? e.target.closest('[data-action]') : null;
   if(!el) return;
@@ -3733,7 +3740,11 @@ function renderParentScreen(){
       '<div class="auth-logo">👨‍👩‍👧</div>' +
       '<h3>학부모·선수 계정으로 로그인했어요</h3>' +
       '<p>선수 카드·공유 훈련 노트·팀 일정·공지는 코치가 보내드린 <b>공유 링크</b>로 열 수 있어요. 링크는 열 때마다 <b>항상 최신 내용</b>으로 보여요.</p>' +
-      '<p class="hint">받은 공유 링크를 폰에서 열어 주세요. (코드: <b>?share=…</b>)</p>' +
+      '<p class="hint">받은 공유 링크를 폰에서 열거나, 아래 칸에 붙여 넣고 <b>[열기]</b>를 눌러 주세요. (코드: <b>?share=…</b>)</p>' +
+    '</div>' +
+    '<div class="card auth-card share-open-card">' +
+      '<label class="flabel">받은 공유 링크 또는 코드<input class="inp" id="shareOpenInput" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…?share=… 또는 선수 코드 붙여넣기"></label>' +
+      '<button class="btn em wide" data-action="open-share-link">열기</button>' +
     '</div>' +
     accountCardHtml() +
     legalCardHtml() +
@@ -3760,7 +3771,7 @@ function loadSupabaseSdk(cb){
 }
 function makeCloudClient(){
   if(CLOUD.db) return;
-  CLOUD.db = window.supabase.createClient(TL_URL, TL_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  CLOUD.db = window.supabase.createClient(TL_URL, TL_KEY, { auth: { storageKey: 'teamlink-auth-v1', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
 }
 function errMsg(e){ return (e && (e.message || e.error_description || e.hint || e.details)) || String(e || ''); }
 function authErrText(e){
@@ -4172,6 +4183,19 @@ function cloudConfirmGuardian(){
   });
 }
 
+/* ---------- 받은 공유 링크/코드 → share 토큰 추출 ---------- */
+function shareTokenFromInput(raw){
+  var v = String(raw == null ? '' : raw).trim();
+  if(!v) return '';
+  var m = v.match(/[?&#]share=([^&#\s]+)/i);
+  if(m){ var t = m[1]; try{ t = decodeURIComponent(t); }catch(e){} return String(t || '').trim(); }
+  if(!/^share=/i.test(v) && /share=/i.test(v)) v = v.replace(/^.*?share=/i, '');
+  else if(/^share=/i.test(v)) v = v.slice(6);
+  try{ v = decodeURIComponent(v); }catch(e2){}
+  return String(v || '').trim();
+}
+function isShareToken(v){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '')); }
+
 /* ---------- Supabase 서버 모드 동작 (click 가로채기) ---------- */
 function cloudClick(e, el, a, id){
   if(!CLOUD_ACTIVE) return false;
@@ -4196,6 +4220,18 @@ function cloudClick(e, el, a, id){
     return false;
   }
 
+  if(a === 'open-share-link'){
+    var sInp = $('shareOpenInput');
+    var sTok = shareTokenFromInput(sInp ? sInp.value : '');
+    if(!isShareToken(sTok)){
+      toast('받은 공유 링크(?share=…)나 선수 코드를 확인해 주세요');
+      if(sInp){ try{ sInp.focus(); }catch(e0){} }
+      return true;
+    }
+    var sBase = location.href.split('#')[0].split('?')[0];
+    location.href = sBase + '?share=' + encodeURIComponent(sTok);
+    return true;
+  }
   if(a === 'cloud-logout'){ cloudLogout(); return true; }
   if(a === 'guardian-confirm'){ cloudConfirmGuardian(); return true; }
   if(a === 'close-sheet') return false;
@@ -4642,7 +4678,7 @@ function cloudLoadShare(first){
   if(!CLOUD_ACTIVE || !CLOUD.db || !CLOUD.shareToken) return Promise.resolve();
   return CLOUD.db.rpc('teamlink_get_shared_player', { p_token: CLOUD.shareToken }).then(function(r){
     CLOUD.shareLoading = false;
-    if(r && r.error){ if(first) toast('공유 정보를 불러오지 못했어요: ' + errMsg(r.error)); return; }
+    if(r && r.error){ if(first){ SNAP = { player: null, team: EMPTY_TEAM }; UI.missing = true; UI.mode = 'player'; render(); toast('공유 정보를 불러오지 못했어요: ' + errMsg(r.error)); } return; }
     var data = r && r.data;
     if(Array.isArray(data)) data = data[0] || null;
     if(!data){ SNAP = { player: null, team: EMPTY_TEAM }; UI.missing = true; UI.mode = 'player'; render(); return; }
