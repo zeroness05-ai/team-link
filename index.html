@@ -613,11 +613,15 @@ input[type=range].slider::-moz-range-thumb{width:18px;height:18px;border-radius:
 /* ===== Supabase 실서버 모드 · 로그인 화면 · 약관 모달 · 보호자 동의 ===== */
 .cloud-pill{margin-left:auto;font-size:10px;font-weight:800;color:#A7F3D0;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.4);border-radius:999px;padding:3px 8px;white-space:nowrap}
 .auth-page{gap:14px}
-.auth-hero{text-align:center;padding:10px 4px 2px;color:#fff}
-.auth-hero h2{margin:6px 0 4px;font-size:22px;letter-spacing:.06em}
+/* 로그인 상단 로고 배너: 짙은 다크 에메랄드(#13312a~#0f1f1c) 위 골드 TEAM LINK·흰색 팀링크·연한 민트 부제목 */
+.auth-hero{position:relative;overflow:hidden;text-align:center;padding:18px 16px 16px;border-radius:18px;color:#fff;background:linear-gradient(145deg,#13312a 0%,#0f1f1c 58%,#0b1a17 100%);border:1px solid rgba(233,196,106,.5);box-shadow:0 10px 22px rgba(7,24,47,.22),inset 0 1px 0 rgba(255,255,255,.06)}
+.auth-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 86% -12%,rgba(16,185,129,.34),transparent 58%),radial-gradient(circle at 8% 112%,rgba(233,196,106,.14),transparent 52%);pointer-events:none}
+.auth-hero>*{position:relative}
+.auth-hero .auth-logo{font-size:30px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}
+.auth-hero h2{margin:8px 0 7px;font-size:30px;font-weight:900;line-height:1.12;letter-spacing:.07em;color:var(--gold-2);text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .auth-hero h2 b{color:var(--gold-2);font-weight:900}
-.auth-hero h2 small{font-size:12px;font-weight:700;color:#CBD5E1;letter-spacing:0;margin-left:2px}
-.auth-hero p{margin:0;font-size:12px;color:#CBD5E1;line-height:1.5}
+.auth-hero h2 small{display:inline-block;font-size:15px;font-weight:800;color:#F8FAFC;letter-spacing:-.01em;margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);vertical-align:middle}
+.auth-hero p{margin:0 auto;max-width:330px;font-size:12.5px;font-weight:600;color:#A7F3D0;line-height:1.55;word-break:keep-all}
 .auth-logo{font-size:34px;line-height:1}
 .auth-card{display:flex;flex-direction:column;gap:9px;padding:14px}
 .auth-card h3{font-size:16px}
@@ -3595,7 +3599,7 @@ var LEGAL_TERMS_HTML =
   '<p>6. <b>책임의 한계</b> — 무료 베타 서비스는 “있는 그대로” 제공되며, 천재지변·통신 장애·외부 서비스(Supabase·GitHub 등) 장애로 인한 손해에 대해 법령이 허용하는 범위에서 책임을 지지 않습니다.</p>' +
   '<p>7. <b>약관 변경</b> — 내용이 바뀌면 앱 안에 공지합니다. 변경 후 계속 이용하면 변경된 약관에 동의한 것으로 봅니다.</p>' +
   '<p>8. <b>준거법</b> — 대한민국 법률에 따릅니다.</p>' +
-  '<p>운영자: [운영자명] · 문의: [연락처 이메일]</p>';
+  '<p>운영자: 팀링크 운영팀(대표: 손영호) · 문의: zeroness05@gmail.com</p>';
 
 var LEGAL_PRIVACY_HTML =
   '<p><b>Team Link(팀링크) 개인정보처리방침</b> · 시행일 2026년 12월 31일</p>' +
@@ -3607,7 +3611,7 @@ var LEGAL_PRIVACY_HTML =
   '<p>6. <b>제3자 제공</b> — 법령에 따른 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다.</p>' +
   '<p>7. <b>이용자의 권리</b> — 언제든 열람·정정·삭제·동의 철회를 요청할 수 있습니다. 코치는 선수 삭제·사진 삭제·메모 삭제로, 학부모는 코치·운영자에게 요청하여 처리할 수 있습니다.</p>' +
   '<p>8. <b>보관 기간과 파기</b> — 선수·팀을 삭제하면 사진·노트·성장 기록·출석이 함께 지워지며 복구할 수 없습니다. 계정 삭제를 요청하면 계정과 프로필을 지체 없이 파기합니다.</p>' +
-  '<p>9. <b>문의처</b> — 운영자: [운영자명] · 이메일: [연락처 이메일]</p>';
+  '<p>9. <b>문의처</b> — 운영자: 팀링크 운영팀(대표: 손영호) · 이메일: zeroness05@gmail.com</p>';
 
 function legalCardHtml(){
   return '<div class="mcard legal-card">' +
@@ -3674,7 +3678,7 @@ function renderAuthScreen(){
   var msg = CLOUD.sdkError ? '서버(Supabase)에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.' : (CLOUD.authMsg || '');
   var html = '<div class="page auth-page">' +
     '<div class="auth-hero"><div class="auth-logo">⚽</div><h2><b>TEAM</b> LINK <small>팀링크</small></h2>' +
-      '<p>축구 클럽·유소년 팀 선수 관리 · FC온라인풍 선수 카드 · 학부모 실시간 공유</p></div>' +
+      '<p>축구 클럽·유소년 팀 선수 관리&nbsp;· FC온라인풍 선수 카드&nbsp;· 학부모 실시간 공유</p></div>' +
     (CLOUD.sdkError
       ? '<div class="card auth-card"><p class="auth-msg">' + esc(msg) + '</p><button class="btn em wide" data-action="auth-retry">다시 연결(새로고침)</button></div>'
       : '<div class="card auth-card">' +
