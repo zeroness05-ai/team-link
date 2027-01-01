@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Team Link">
-<meta name="description" content="Team Link(팀링크) — 축구 클럽·유소년 팀 선수 관리 + FC 온라인풍 선수 카드 & 육각형 스탯 비교 (오프라인 단일 HTML 시안)">
-<title>Team Link · 팀링크 — FC온라인풍 선수 카드·육각형 스탯</title>
+<meta name="description" content="Team Link(팀링크) — 축구 클럽·유소년 팀 선수 관리 + 유소년 선수 카드 &amp; 육각형 스탯 비교, 포메이션 보드, 학부모 공유 링크 (무료 웹앱)">
+<title>Team Link · 팀링크 — 유소년 선수 카드·육각형 스탯</title>
 <style>
 /* ===== Team Link(팀링크) · 모바일 우선 시안 ===== */
 :root{
@@ -113,6 +113,7 @@ textarea.inp{resize:none;line-height:1.4}
 .tool-row{display:flex;align-items:center;gap:8px}
 .tool-row .chip-row{flex:1}
 .view-tg{flex-shrink:0;font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:99px;background:#fff;border:1.5px solid var(--line-2);color:#334155}
+.view-tg.on{background:#1E3A8A;color:#fff;border-color:#1E3A8A}
 .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mini{
   position:relative;text-align:left;border-radius:18px;padding:10px 11px 9px;color:#fff;overflow:hidden;
@@ -163,7 +164,7 @@ textarea.inp{resize:none;line-height:1.4}
 .pt-go{font-size:20px;color:var(--em-d);font-weight:700}
 .pt-note{margin:6px 2px 0;font-size:10.5px;color:var(--t4);text-align:center}
 
-/* ---------- FC 아이콘풍 3티어 카드 (실버 +1 / 골드 +8 / 다이아 +11) ---------- */
+/* ---------- 3티어 선수 카드 (실버 +1 / 골드 +8 / 다이아 +11) ---------- */
 .fc-card{
   position:relative;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;isolation:isolate;
   container-type:inline-size;color:#3d2c14;background:#0b0a09;box-shadow:0 18px 38px rgba(2,6,16,.5);
@@ -305,7 +306,7 @@ textarea.inp{resize:none;line-height:1.4}
 .cond-note.injury{background:var(--dang-bg);border:1px solid #FECACA;color:#991B1B}
 .cond-note span{font-size:11px;font-weight:700;opacity:.85}
 
-/* ---------- OVR 비교 ---------- */
+/* ---------- 종합 지수 비교 ---------- */
 .ovr-delta{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--navy-2),var(--navy-3));color:#fff;border-radius:16px;padding:10px 14px;border:1px solid rgba(233,196,106,.45)}
 .od-lb{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.12em}
 .od-num{font-size:18px;font-weight:700;color:#CBD5E1;font-variant-numeric:tabular-nums}
@@ -648,6 +649,40 @@ input[type=range].slider::-moz-range-thumb{width:18px;height:18px;border-radius:
 .fb-ok.warn{background:#FFFBEB;border-color:#FDE68A}
 .fb-ok.warn b{color:#92400E}
 .fb-mail{display:block;text-align:center;text-decoration:none}
+
+/* ---------- 포메이션 보기 ---------- */
+.form-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.form-bar .inp{flex:1;min-width:110px;font-weight:800}
+.form-pitch{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:linear-gradient(#1D7A46,#166534);border:1px solid #14532D;box-shadow:0 6px 18px rgba(15,23,42,.12)}
+.form-pitch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 8.33%,transparent 8.33% 16.66%);pointer-events:none}
+.fp-line{position:absolute;border:2px solid rgba(255,255,255,.5);pointer-events:none}
+.fp-outer{inset:4%;border-radius:8px}
+.fp-half{left:4%;right:4%;top:50%;border-width:0;border-top-width:2px}
+.fp-circle{width:24%;aspect-ratio:1;border-radius:50%;left:38%;top:38%}
+.fp-box{left:28%;right:28%;height:14%}
+.fp-box.bot{bottom:4%;border-bottom:0}
+.fp-box.top{top:4%;border-top:0}
+.fp-slot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:64px;padding:0;background:none;border:0;color:#fff;font-family:inherit;cursor:pointer}
+.fp-jer{width:40px;height:40px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:13px;background:rgba(255,255,255,.96);color:#0F172A;border:2px solid #F5C451;box-shadow:0 3px 8px rgba(0,0,0,.28);line-height:1.05}
+.fp-jer small{font-size:8px;font-weight:800;color:#64748B}
+.fp-slot.empty .fp-jer{background:rgba(15,23,42,.35);color:#E2E8F0;border:1.5px dashed rgba(255,255,255,.75);font-size:10.5px}
+.fp-nm{font-size:10px;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.65);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form-help{font-size:11.5px;color:var(--t3);line-height:1.5;margin-top:8px;word-break:keep-all}
+.form-pick-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%;text-align:left;font-size:13px;font-weight:700;color:var(--t1)}
+.form-pick-row.on{border-color:var(--em);background:#EFF6FF}
+.form-pick-row small{font-weight:600;color:var(--t4);font-size:11px;margin-left:auto}
+.form-pick-row .fp-mini{width:26px;height:26px;border-radius:50%;background:#0F172A;color:#fff;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.form-pick-list{display:flex;flex-direction:column;gap:6px}
+/* ---------- 공유 범위 설정 ---------- */
+.share-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:#F8FAFC;font-size:12.5px;font-weight:700;color:var(--t1);width:100%;text-align:left}
+.share-opt.on{background:#EFF6FF;border-color:var(--em)}
+.share-opt span small{display:block;font-weight:600;color:var(--t4);font-size:10.5px;margin-top:1px}
+.share-opt i{font-style:normal;font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px;background:#E2E8F0;color:#475569;flex-shrink:0}
+.share-opt.on i{background:#2563EB;color:#fff}
+.share-status{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;padding:9px 11px;border-radius:12px;background:#F1F5F9;color:var(--t2)}
+.share-status.on{background:#DCFCE7;color:#166534}
+.share-status.off{background:#FEE2E2;color:#991B1B}
+.copy-foot{font-size:10.5px;line-height:1.5;color:#94A3B8;text-align:center;padding:12px 8px 20px;word-break:keep-all}
 </style>
 <style id="tl-supabase-css">
 /* ===== Supabase 실서버 모드 · 로그인 화면 · 약관 모달 · 보호자 동의 ===== */
@@ -908,7 +943,7 @@ function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(save, 250); }
 var S = loadState();
 var SNAP = null; /* 공유 링크로 연 학부모 화면의 가상 팀·선수(이 기기 저장소와 무관) */
 var UI = {
-  tab:'roster', detailId:null, grid:true, pos:'전체', cond:'전체',
+  tab:'roster', detailId:null, grid:true, view:'grid', pos:'전체', cond:'전체', formSlot:null, sharePid:null,
   evId:null, notePid:null, draft:emptyDraft(),
   compare:true, mode:'coach', previewId:null, sheet:null, linkUrl:'', newPhoto:null, noticeDraft:'',
   missing:false, pngUrl:null, pngName:'',
@@ -950,6 +985,9 @@ function toast(msg){
 /* =====================================================================
    렌더링
    ===================================================================== */
+function copyFoot(){
+  return '<p class="copy-foot">© 2027 Team Link(팀링크) · 이 화면·카드 디자인·문구의 저작권은 운영자에게 있으며, 무단 복제·재배포·상업적 도용을 금지합니다.</p>';
+}
 function render(keepScroll){
   if(CLOUD_ACTIVE && cloudScreenOverride()) return;
   setAuthDark(false);
@@ -968,7 +1006,7 @@ function render(keepScroll){
     else if(UI.tab === 'injury') html = renderInjury();
     else html = renderMore();
   }
-  main.innerHTML = html;
+  main.innerHTML = html + (UI.mode === 'player' ? '' : copyFoot());
   main.scrollTop = keepScroll ? prev : 0;
   var p = curPlayer();
   document.title = UI.mode === 'player'
@@ -1033,6 +1071,7 @@ var TEAM_LOGO_PREFIX = 'teamlink_logo_';
 function teamLogoKey(id){ return TEAM_LOGO_PREFIX + String(id || ''); }
 function teamLogoOf(t){
   if(!t || !t.id) return '';
+  if(t.logo) return t.logo;
   try{ return localStorage.getItem(teamLogoKey(t.id)) || ''; }catch(e){ return ''; }
 }
 function setTeamLogo(id, data){
@@ -1040,8 +1079,17 @@ function setTeamLogo(id, data){
   try{
     if(data) localStorage.setItem(teamLogoKey(id), data);
     else localStorage.removeItem(teamLogoKey(id));
-    return true;
   }catch(e){ toast('저장 공간이 부족해 팀 로고를 저장하지 못했어요'); return false; }
+  try{
+    var lt = S && S.teams ? S.teams.find(function(x){ return x.id === id; }) : null;
+    if(lt) lt.logo = data || '';
+    if(CLOUD_ACTIVE && CLOUD.logoCol && CLOUD.db && CLOUD.user){
+      CLOUD.db.from('teamlink_teams').update({ logo_url: data || null }).eq('id', id).then(function(r){
+        if(r && r.error){ try{ console.warn('[Team Link] 팀 로고 저장 경고:', errMsg(r.error)); }catch(e0){} }
+      });
+    }
+  }catch(e1){}
+  return true;
 }
 function teamEmblemHTML(t, cls){
   var lg = teamLogoOf(t);
@@ -1226,9 +1274,9 @@ function photoControls(p){
     '<div class="style-sec">' +
       '<div class="style-lb">카드 등급 <small>OVR 자동 · 현재 ' + TIER_NAME[effTier] + ' (' + TIER_ENH[effTier] + ')</small></div>' +
       '<div class="style-chips" role="group" aria-label="카드 등급">' + tierBtn('auto', '자동') + tierBtn('silver', '실버 +1', 'tier-chip-silver') + tierBtn('gold', '골드 +8', 'tier-chip-gold') + tierBtn('diamond', '다이아 +11', 'tier-chip-diamond') + '</div>' +
-      '<div class="style-lb">인물 톤 <small>사진이 있을 때 적용 · 기본 아이콘 톤</small></div>' +
+      '<div class="style-lb">인물 톤 <small>사진이 있을 때 적용 · 기본 흑백 톤</small></div>' +
       '<div class="style-chips" role="group" aria-label="인물 톤">' +
-        '<button class="opt-chip ' + (curTone === 'mono' ? 'on' : '') + '" data-action="set-tone" data-id="' + esc(p.id) + '" data-v="mono" aria-pressed="' + (curTone === 'mono' ? 'true' : 'false') + '">🎞 아이콘 톤</button>' +
+        '<button class="opt-chip ' + (curTone === 'mono' ? 'on' : '') + '" data-action="set-tone" data-id="' + esc(p.id) + '" data-v="mono" aria-pressed="' + (curTone === 'mono' ? 'true' : 'false') + '">🎞 흑백 톤</button>' +
         '<button class="opt-chip ' + (curTone === 'color' ? 'on' : '') + '" data-action="set-tone" data-id="' + esc(p.id) + '" data-v="color" aria-pressed="' + (curTone === 'color' ? 'true' : 'false') + '">🎨 원본 컬러</button>' +
       '</div>' +
       '<div class="style-lb">약발 (FOOT) <small>주발 ' + esc(footCode(p.foot)) + ' · ' + wf + '★</small></div>' +
@@ -1250,14 +1298,14 @@ function photoControls(p){
 }
 
 /* =====================================================================
-   FC 온라인 아이콘풍 3티어 카드 (실버 +1 / 골드 +8 / 다이아 +11)
-   · 등급 자동: OVR ~64 실버 / 65~74 골드 / 75+ 다이아 (개별 수동 선택 가능)
+   유소년 선수 카드 3티어 (실버 +1 / 골드 +8 / 다이아 +11)
+   · 등급 자동: 종합 지수 ~64 실버 / 65~74 골드 / 75+ 다이아 (개별 수동 선택 가능)
    · 개인정보: 샘플 선수는 사진 없음(실루엣) 유지. 레퍼런스 사진은 미사용.
    ===================================================================== */
 var TIERS = [['auto', '자동', ''], ['silver', '실버', '+1'], ['gold', '골드', '+8'], ['diamond', '다이아', '+11']];
 var TIER_ENH = { silver: '+1', gold: '+8', diamond: '+11' };
 var TIER_NAME = { silver: '실버', gold: '골드', diamond: '다이아' };
-var STAT3 = { spd: ['PAC', '스피드'], sht: ['SHO', '슈팅'], pas: ['PAS', '패스'], dri: ['DRI', '드리블'], def: ['DEF', '수비'], phy: ['PHY', '피지컬'] };
+var STAT3 = { spd: ['주력', '스피드'], sht: ['슛', '슈팅'], pas: ['연결', '패스'], dri: ['돌파', '드리블'], def: ['수비', '수비력'], phy: ['체력', '피지컬'] };
 var TIER_PAL = {
   silver: { fr: ['#fffaf0', '#e3d3b2', '#9e8960', '#f6ead2', '#b7a27a'], ink: '#3f2d14', sub: '#6d5633', lab: '#5b4420', line: 'rgba(126,96,44,.55)',
     num: ['#fff2cc', '#d0a35c', '#7d551c'], nm: ['#fff0c2', '#c8964a', '#7a5218'], glow: 'rgba(214,192,150,.5)', stroke: 'rgba(102,72,24,.6)',
@@ -1484,7 +1532,12 @@ function fcCard(p){
     return '<div class="fc-srow"><span class="fc-sv" id="cs-' + key + '">' + (stats[key] || 0) + '</span>' +
       '<span class="fc-sl"><b>' + s3[0] + '</b><small>' + s3[1] + '</small></span></div>';
   }
-  var subLine = (ni.sub ? ni.sub + ' · ' : '') + '#' + (p.num != null ? p.num : '-') + ' · ' + (p.grade || '') + ' · ' + (p.height || '-') + 'cm';
+  var subBits = [];
+  if(ni.sub) subBits.push(ni.sub);
+  subBits.push('#' + (p.num != null ? p.num : '-'));
+  if(p.grade) subBits.push(p.grade);
+  if(+p.height > 0) subBits.push(p.height + 'cm');
+  var subLine = subBits.join(' · ');
   return '<div class="fc-card tier-' + tier + '" id="fcCard" data-tier="' + tier + '" data-tone="' + tone + '">' +
     '<div class="fc-glow"></div>' +
     cardBgSVG(tier, uid) +
@@ -1600,6 +1653,9 @@ function deltaCell(k, n, a, b){
 
 function hwCard(p, editable){
   var init = initialOf(p);
+  if(!editable && !(+p.height > 0) && !(+p.weight > 0)){
+    return '<div class="hw-card"><div class="hw"><span>키·몸무게</span><b>비공개</b><em class="flat">코치가 공개하지 않은 항목이에요</em></div></div>';
+  }
   var dh = p.height - init.height, dw = p.weight - init.weight;
   function ft(d, u){ return d > 0 ? '+'+d+u+' ▲' : (d < 0 ? d+u+' ▼' : '변동 없음'); }
   var measure = editable ? (
@@ -1707,6 +1763,146 @@ function listRow(p){
     '<span class="bdg '+condCls(inj)+'">'+esc(condText(inj))+'</span>' +
   '</button>';
 }
+
+/* =====================================================================
+   포메이션 보드 — 저장 키 teamlink_formation_<teamId>
+   · 구조: { formation:'4-4-2', slots:{ '<player_id>':'LB', ... } }
+   · 기기에 저장(localStorage) + DB teamlink_teams.formation_json 이 있으면 서버에도 동기화
+   ===================================================================== */
+var FORM_KEY_PREFIX = 'teamlink_formation_';
+function formKey(tid){ return FORM_KEY_PREFIX + String(tid || ''); }
+var FORMATIONS = {
+  '4-4-2': [
+    {id:'GK', role:'GK', x:180, y:438}, {id:'LB', role:'DF', x:58, y:352}, {id:'CB1', role:'DF', x:136, y:372}, {id:'CB2', role:'DF', x:224, y:372}, {id:'RB', role:'DF', x:302, y:352},
+    {id:'LM', role:'MF', x:58, y:236}, {id:'CM1', role:'MF', x:136, y:264}, {id:'CM2', role:'MF', x:224, y:264}, {id:'RM', role:'MF', x:302, y:236},
+    {id:'ST1', role:'ST', x:138, y:118}, {id:'ST2', role:'ST', x:222, y:118}
+  ],
+  '4-3-3': [
+    {id:'GK', role:'GK', x:180, y:438}, {id:'LB', role:'DF', x:58, y:352}, {id:'CB1', role:'DF', x:136, y:372}, {id:'CB2', role:'DF', x:224, y:372}, {id:'RB', role:'DF', x:302, y:352},
+    {id:'DM', role:'DM', x:180, y:296}, {id:'CM1', role:'MF', x:108, y:246}, {id:'CM2', role:'MF', x:252, y:246},
+    {id:'LW', role:'WG', x:66, y:130}, {id:'ST', role:'ST', x:180, y:96}, {id:'RW', role:'WG', x:294, y:130}
+  ],
+  '4-2-3-1': [
+    {id:'GK', role:'GK', x:180, y:438}, {id:'LB', role:'DF', x:58, y:352}, {id:'CB1', role:'DF', x:136, y:372}, {id:'CB2', role:'DF', x:224, y:372}, {id:'RB', role:'DF', x:302, y:352},
+    {id:'DM1', role:'DM', x:136, y:300}, {id:'DM2', role:'DM', x:224, y:300},
+    {id:'LAM', role:'WG', x:64, y:200}, {id:'CAM', role:'MF', x:180, y:188}, {id:'RAM', role:'WG', x:296, y:200},
+    {id:'ST', role:'ST', x:180, y:92}
+  ],
+  '3-5-2': [
+    {id:'GK', role:'GK', x:180, y:438}, {id:'CB1', role:'DF', x:92, y:372}, {id:'CB2', role:'DF', x:180, y:386}, {id:'CB3', role:'DF', x:268, y:372},
+    {id:'LM', role:'MF', x:46, y:238}, {id:'CM1', role:'MF', x:120, y:264}, {id:'DM', role:'DM', x:180, y:292}, {id:'CM2', role:'MF', x:240, y:264}, {id:'RM', role:'MF', x:314, y:238},
+    {id:'ST1', role:'ST', x:138, y:112}, {id:'ST2', role:'ST', x:222, y:112}
+  ],
+  '3-4-2-1': [
+    {id:'GK', role:'GK', x:180, y:438}, {id:'CB1', role:'DF', x:92, y:372}, {id:'CB2', role:'DF', x:180, y:386}, {id:'CB3', role:'DF', x:268, y:372},
+    {id:'LM', role:'MF', x:52, y:252}, {id:'CM1', role:'MF', x:138, y:272}, {id:'CM2', role:'MF', x:222, y:272}, {id:'RM', role:'MF', x:308, y:252},
+    {id:'AM1', role:'MF', x:118, y:176}, {id:'AM2', role:'MF', x:242, y:176}, {id:'ST', role:'ST', x:180, y:88}
+  ]
+};
+function loadFormation(t){
+  if(!t || !t.id) return { formation:'4-4-2', slots:{} };
+  var f = (CLOUD_ACTIVE && t.formation && typeof t.formation === 'object') ? t.formation : null;
+  if(!f){ try{ var raw = localStorage.getItem(formKey(t.id)); if(raw) f = JSON.parse(raw); }catch(e){} }
+  if(!f || typeof f !== 'object') f = {};
+  var def = FORMATIONS[f.formation] ? f.formation : '4-4-2';
+  var valid = FORMATIONS[def].map(function(x){ return x.id; });
+  var slots = {};
+  if(f.slots && typeof f.slots === 'object'){
+    Object.keys(f.slots).forEach(function(pid){ var sid = String(f.slots[pid] || ''); if(valid.indexOf(sid) >= 0) slots[pid] = sid; });
+  }
+  return { formation: def, slots: slots };
+}
+function saveFormation(t, f){
+  if(!t || !t.id) return;
+  f = { formation: FORMATIONS[f.formation] ? f.formation : '4-4-2', slots: f.slots || {} };
+  t.formation = f;
+  try{ localStorage.setItem(formKey(t.id), JSON.stringify(f)); }catch(e){}
+  if(CLOUD_ACTIVE && CLOUD.formationCol && CLOUD.db && CLOUD.user){
+    CLOUD.db.from('teamlink_teams').update({ formation_json: f }).eq('id', t.id).then(function(r){
+      if(r && r.error){ try{ console.warn('[Team Link] 포메이션 저장 경고:', errMsg(r.error)); }catch(e0){} }
+    });
+  }
+}
+function formationSlotMap(f){
+  /* { slotId: playerId } */
+  var m = {};
+  Object.keys(f.slots || {}).forEach(function(pid){ m[f.slots[pid]] = pid; });
+  return m;
+}
+function renderFormation(t, ps){
+  var f = loadFormation(t);
+  var def = FORMATIONS[f.formation] || FORMATIONS['4-4-2'];
+  var byId = {}; ps.forEach(function(p){ byId[p.id] = p; });
+  var at = formationSlotMap(f);
+  var assigned = 0;
+  var opts = Object.keys(FORMATIONS).map(function(k){ return '<option value="'+esc(k)+'"'+(k === f.formation ? ' selected' : '')+'>'+esc(k)+'</option>'; }).join('');
+  var slotsHtml = def.map(function(sl){
+    var pid = at[sl.id]; var p = pid ? byId[pid] : null;
+    if(p) assigned++;
+    var lx = (sl.x / 360 * 100).toFixed(2), ly = (sl.y / 480 * 100).toFixed(2);
+    return '<button type="button" class="fp-slot'+(p ? '' : ' empty')+'" style="left:'+lx+'%;top:'+ly+'%" data-action="form-slot" data-slot="'+esc(sl.id)+'" aria-label="'+esc(sl.id)+' 자리 '+(p ? esc(p.name) : '비어 있음')+'">' +
+      '<span class="fp-jer">'+(p ? ('<b>'+esc(p.num)+'</b><small>'+esc(p.pos)+'</small>') : esc(sl.id))+'</span>' +
+      '<span class="fp-nm">'+(p ? esc(p.name) : '+ 선수')+'</span></button>';
+  }).join('');
+  var helper = CLOUD_ACTIVE
+    ? (CLOUD.formationCol ? '서버에 저장돼 다른 코치·기기에서도 이어져요.' : '지금은 이 기기에 저장돼요 · 서버 동기화는 DB 업데이트 후 켜져요.')
+    : '이 기기에 저장돼요.';
+  return '<div class="card form-card">' +
+    '<div class="form-bar">' +
+      '<select class="inp" id="formPreset" aria-label="포메이션 선택">'+opts+'</select>' +
+      '<button type="button" class="btn tiny" data-action="form-auto">✨ 자동 배치</button>' +
+      '<button type="button" class="btn tiny" data-action="form-clear-all">비우기</button>' +
+    '</div>' +
+    '<div class="form-pitch" role="group" aria-label="'+esc(f.formation)+' 포메이션 보드">' +
+      '<div class="fp-line fp-outer"></div><div class="fp-line fp-half"></div><div class="fp-line fp-circle"></div><div class="fp-line fp-box bot"></div><div class="fp-line fp-box top"></div>' +
+      slotsHtml +
+    '</div>' +
+    '<p class="form-help">🧩 <b>'+esc(f.formation)+'</b> · 배치 '+assigned+'/'+def.length+'명 · 자리를 누르면 선수를 고를 수 있어요. '+esc(helper)+'</p>' +
+  '</div>';
+}
+function formAssign(slotId, pid){
+  var t = T(); if(!t || !t.id) return;
+  var f = loadFormation(t);
+  var def = FORMATIONS[f.formation] || [];
+  if(!def.some(function(x){ return x.id === slotId; })) return;
+  if(pid && !(t.players || []).some(function(p){ return p.id === pid; })) return;
+  /* 이 선수가 다른 자리에 있으면 그 자리에서 빼고, 이 자리에 다른 선수가 있으면 비운다 */
+  if(pid) Object.keys(f.slots).forEach(function(k){ if(f.slots[k] === slotId) delete f.slots[k]; });
+  Object.keys(f.slots).forEach(function(k){ if(k === pid) delete f.slots[k]; });
+  if(pid) f.slots[pid] = slotId;
+  saveFormation(t, f);
+  UI.sheet = null; UI.formSlot = null;
+  render(true);
+  toast(pid ? (byIdName(t, pid) + ' 선수를 ' + slotId + ' 자리에 배치했어요') : (slotId + ' 자리를 비웠어요'));
+}
+function byIdName(t, pid){
+  var p = (t.players || []).find(function(x){ return x.id === pid; });
+  return p ? p.name : '선수';
+}
+function formAutoAssign(){
+  var t = T(); if(!t || !t.id) return;
+  var f = loadFormation(t);
+  var def = FORMATIONS[f.formation] || [];
+  var slots = {}; var used = {};
+  var ps = (t.players || []).slice();
+  /* 1순위: 같은 포지션 선수 → 2순위: 남은 선수 */
+  def.forEach(function(sl){
+    var p = ps.find(function(x){ return !used[x.id] && x.pos === sl.role; });
+    if(p){ slots[p.id] = sl.id; used[p.id] = true; }
+  });
+  def.forEach(function(sl){
+    var taken = Object.keys(slots).some(function(pid){ return slots[pid] === sl.id; });
+    if(taken) return;
+    var p = ps.find(function(x){ return !used[x.id]; });
+    if(p){ slots[p.id] = sl.id; used[p.id] = true; }
+  });
+  f.slots = slots;
+  saveFormation(t, f);
+  UI.sheet = null; UI.formSlot = null;
+  render(true);
+  toast('포지션에 맞춰 자동으로 배치했어요 · 자리를 눌러 바꿀 수 있어요');
+}
+
 function renderRoster(){
   var t = T();
   var ps = t.players || [];
@@ -1725,9 +1921,11 @@ function renderRoster(){
   var body;
   if(!ps.length){
     body = '<div class="empty">아직 이 팀에 선수가 없어요.<br>아래 <b>＋ 선수 추가</b>로 첫 선수를 등록해 보세요.</div>';
+  } else if(UI.view === 'formation'){
+    body = renderFormation(t, ps);
   } else if(!list.length){
     body = '<div class="empty">조건에 맞는 선수가 없어요.</div>';
-  } else if(UI.grid){
+  } else if(UI.view === 'grid'){
     body = '<div class="card-grid">'+list.map(miniCard).join('')+'</div>';
   } else {
     body = '<div class="list">'+list.map(listRow).join('')+'</div>';
@@ -1741,7 +1939,8 @@ function renderRoster(){
     '</div>' +
     (ps.length ? ('<div class="chip-row" aria-label="포지션 필터">'+posChips+'</div>' +
       '<div class="tool-row"><div class="chip-row" aria-label="상태 필터">'+condChips+'</div>' +
-      '<button class="view-tg" data-action="toggle-grid">'+(UI.grid?'☰ 리스트로':'▦ 카드로')+'</button></div>') : '') +
+      '<button class="view-tg" data-action="toggle-grid">'+(UI.view==='grid'?'☰ 리스트로':'▦ 카드로')+'</button>' +
+      '<button class="view-tg'+(UI.view==='formation'?' on':'')+'" data-action="toggle-formation" aria-pressed="'+(UI.view==='formation'?'true':'false')+'">🧩 포메이션</button></div>') : '') +
     body +
     '<button class="add-btn" data-action="open-add">＋ 선수 추가</button>' +
     partnerCard() +
@@ -1769,6 +1968,7 @@ function renderDetail(){
         '<button class="btn gold" data-action="png" data-id="'+esc(p.id)+'">⬇ 카드 PNG 저장</button>' +
       '</div>' +
       '<button class="sh-pv" data-action="preview" data-id="'+esc(p.id)+'">👀 선수·학부모 화면 미리보기</button>' +
+      '<button class="sh-pv" data-action="open-share-settings" data-id="'+esc(p.id)+'">🔒 공유 범위·링크 관리 (이름 가림·사진 비공개·재발급)</button>' +
     '</div>' +
     ovrDelta(p) +
     radarCard(p, UI.compare) +
@@ -1972,8 +2172,9 @@ function renderMore(){
     '</div>';
   }).join('');
   var shareRows = t.players.length ? t.players.map(function(p){
-    return '<div class="share-row"><span>'+esc(p.name)+' <small>#'+esc(p.num)+' '+esc(p.pos)+'</small></span>' +
-      '<button class="btn tiny" data-action="copy-link" data-id="'+esc(p.id)+'">링크 복사</button></div>';
+    return '<div class="share-row"><span>'+esc(p.name)+' <small>#'+esc(p.num)+' '+esc(p.pos)+(p._shareEnabled === false ? ' · 공유 중지됨' : '')+'</small></span>' +
+      '<span style="display:flex;gap:4px"><button class="btn tiny" data-action="open-share-settings" data-id="'+esc(p.id)+'">🔒 설정</button>' +
+      '<button class="btn tiny" data-action="copy-link" data-id="'+esc(p.id)+'">링크 복사</button></span></div>';
   }).join('') : '<p class="hint">선수를 추가하면 선수별 공유 링크가 여기에 생겨요.</p>';
   var staff = t.staff || [];
   var owner = staff.find(function(s){ return s.status === 'owner'; });
@@ -2043,35 +2244,63 @@ function renderMore(){
     '</div>' +
     '<div class="mcard about">' +
       '<div class="mcard-h">⚽ Team Link (팀링크) · ' + (CLOUD_ACTIVE ? '실서버 v1' : '시안 v1') + '</div>' +
-      '<p class="hint">' + (CLOUD_ACTIVE ? 'Supabase 무료 서버 실시간 동기화 · 이메일 로그인 · 코치 공동 관리 · 학부모 실시간 공유 링크. 무료 서비스(팀 개수 무제한).' : '축구 클럽·유소년 팀 선수 관리 + FC 온라인풍 선수 카드 &amp; 육각형 스탯 비교. 외부 라이브러리 없는 단일 HTML이라 폰에서 바로 열려요.') + '</p>' +
+      '<p class="hint">© 2027 Team Link(팀링크) · 팀링크 운영팀(대표: 손영호) · 이 화면·카드 디자인·문구의 무단 복제·재배포·상업적 도용을 금지합니다.</p>' +
+      '<p class="hint">' + (CLOUD_ACTIVE ? 'Supabase 무료 서버 실시간 동기화 · 이메일 로그인 · 코치 공동 관리 · 포메이션 보드 · 학부모 실시간 공유 링크. 무료 서비스(팀 개수 무제한).' : '축구 클럽·유소년 팀 선수 관리 + 유소년 선수 카드 &amp; 육각형 스탯 비교. 외부 라이브러리 없는 단일 HTML이라 폰에서 바로 열려요.') + '</p>' +
     '</div>' +
   '</div>';
 }
 
 /* ---------- 선수·학부모 보기 ---------- */
+function sharePrivacySummary(fl){
+  if(!fl) return '';
+  var bits = [];
+  bits.push(fl.name_full ? '이름 전체 공개' : '이름 가림');
+  bits.push(fl.photo ? '사진 공개' : '사진 비공개');
+  bits.push(fl.age_grade ? '나이·학년 공개' : '나이·학년 비공개');
+  bits.push(fl.body ? '키·몸무게 공개' : '키·몸무게 비공개');
+  bits.push(fl.injury ? '부상·컨디션 공개' : '부상·컨디션 비공개');
+  if(!fl.notes) bits.push('훈련 노트 비공개');
+  if(!fl.events) bits.push('일정 비공개');
+  if(!fl.notices) bits.push('공지 비공개');
+  if(!fl.attendance) bits.push('출석률 비공개');
+  return bits.join(' · ');
+}
 function renderPlayer(){
-  var p = curPlayer();
-  if(UI.missing || !p) return '<div class="pv-banner">👀 선수·학부모 보기 <span>공유 링크</span></div>' +
+  var p0 = curPlayer();
+  if(UI.missing || !p0) return '<div class="pv-banner">👀 선수·학부모 보기 <span>공유 링크</span></div>' +
     '<div class="page pv"><div class="empty">선수를 찾을 수 없어요.<br>이 링크는 코치 기기에서만 열리거나, 링크가 오래되어 바뀌었을 수 있어요.<br>코치에게 <b>선수 카드 이미지(PNG)</b>나 새 공유 링크를 요청해 주세요.</div></div>';
+  var flags = null;
+  var p = p0;
+  if(SNAP){ flags = SNAP.flags || null; }
+  else if(CLOUD_ACTIVE){
+    /* 코치 미리보기 — 공유 화면에 보이는 그대로(공유 범위 적용) 보여 준다 */
+    flags = shareOptsOf(p0);
+    p = shareViewPlayer(p0);
+  }
   var init = initialOf(p);
   var a = attStats(p);
   var notes = sortedNotes(p).filter(function(n){ return n.share || (n.good && n.good.length) || (n.next && n.next.length); });
-  var attHtml = a.tot
+  var showNotes = !flags || flags.notes !== false;
+  var showEvents = !flags || flags.events !== false;
+  var showNotices = !flags || flags.notices !== false;
+  var showAtt = !flags || flags.attendance !== false;
+  var attHtml = !showAtt ? '' : (a.tot
     ? '<div class="card att-mini"><div class="am-h"><h3>출석률</h3><b>'+a.rate+'%</b></div>' +
       '<div class="am-bar"><i style="width:'+a.rate+'%"></i></div>' +
       '<div class="am-sub">출석 '+a.pr+' · 지각 '+a.lt+' · 결석 '+a.ab+' (기록 '+a.tot+'회)</div></div>'
-    : '<div class="card att-mini"><div class="am-h"><h3>출석률</h3><b>–</b></div><div class="am-sub">아직 출석 기록이 없어요.</div></div>';
+    : '<div class="card att-mini"><div class="am-h"><h3>출석률</h3><b>–</b></div><div class="am-sub">아직 출석 기록이 없어요.</div></div>');
   var banner = SNAP
     ? '<div class="pv-banner">👀 선수·학부모 공유 화면 · '+esc(p.name)+' 선수 <span>이 링크에 담긴 공개 정보만 보여요</span></div>'
-    : '<div class="pv-banner">👀 선수·학부모 미리보기 · '+esc(p.name)+' 선수 <span>미리보기예요 · 학부모 폰에선 공유 링크나 카드 PNG로 보여요</span><button class="pv-back" data-action="mode" data-mode="coach">← 코치 모드로</button></div>';
+    : '<div class="pv-banner">👀 선수·학부모 미리보기 · '+esc(p.name)+' 선수 <span>미리보기예요 · 공유 범위 설정이 적용된 그대로 보여요</span><button class="pv-back" data-action="mode" data-mode="coach">← 코치 모드로</button></div>';
+  var privLine = flags ? '<div class="card" style="padding:9px 12px;font-size:11.5px;color:#475569;line-height:1.5;word-break:keep-all">🔒 <b>공개 범위</b> · '+esc(sharePrivacySummary(flags))+'</div>' : '';
   return banner +
   '<div class="page pv">' +
     ((!SNAP && isSampleState()) ? '<div class="sample-note">🧪 샘플 데이터로 보여 주는 예시예요 · 실제 선수·팀 정보가 아니에요</div>' : '') +
     '<div class="sect-mine">🪪 내 카드 <small>'+esc(p.name)+' · #'+esc(p.num)+' '+esc(p.pos)+'</small></div>' +
     fcCard(p) +
     condNote(p) +
-    playerNoticeCard() +
-    playerScheduleCard() +
+    (showNotices ? playerNoticeCard() : '') +
+    (showEvents ? playerScheduleCard() : '') +
     ovrDelta(p) +
     radarCard(p, UI.compare) +
     '<div class="card">' +
@@ -2080,10 +2309,12 @@ function renderPlayer(){
     '</div>' +
     hwCard(p) +
     attHtml +
-    '<div class="sec-h"><h3>공유된 훈련 노트</h3><span class="hint">'+notes.length+'개</span></div>' +
-    '<div class="timeline">'+(notes.length ? notes.map(function(n){ return noteItem(n,'player'); }).join('') : '<div class="empty">아직 공유된 훈련 노트가 없어요.</div>')+'</div>' +
-    '<button class="btn gold wide" data-action="png" data-id="'+esc(p.id)+'">⬇ 내 카드 이미지(PNG) 저장</button>' +
+    (showNotes ? ('<div class="sec-h"><h3>공유된 훈련 노트</h3><span class="hint">'+notes.length+'개</span></div>' +
+    '<div class="timeline">'+(notes.length ? notes.map(function(n){ return noteItem(n,'player'); }).join('') : '<div class="empty">아직 공유된 훈련 노트가 없어요.</div>')+'</div>') : '') +
+    privLine +
+    '<button class="btn gold wide" data-action="png" data-id="'+esc(p0.id)+'">⬇ 내 카드 이미지(PNG) 저장</button>' +
     '<p class="hint center">Team Link · '+esc(T().name)+'</p>' +
+    copyFoot() +
   '</div>';
 }
 
@@ -2119,7 +2350,7 @@ function refreshLive(p){
 }
 
 /* =====================================================================
-   카드 PNG 저장 (Canvas) — FC 온라인 아이콘풍 3티어 (720×960 = 360×480 가상좌표 ×2)
+   카드 PNG 저장 (Canvas) — 유소년 선수 카드 3티어 (720×960 = 360×480 가상좌표 ×2)
    ===================================================================== */
 function rr(g, x, y, w, h, r){
   r = Math.min(r, w/2, h/2);
@@ -2587,7 +2818,7 @@ function drawCardPNG(p, img){
   g.restore();
   drawFlag(g, 60, 141.1, 55.4, 36.9, pal);
   drawTeamShield(g, t, 60, 163.6, 59, pal);
-  /* 중앙: 세로 4:5 상체 포트레이트 (아이콘 톤 기본 · 하단 페이드) */
+  /* 중앙: 세로 4:5 상체 포트레이트 (흑백 톤 기본 · 하단 페이드) */
   drawPortraitCanvas(g, img, p, 104, 50, 152, 190, pal);
   /* 우측 열: FOOT (주발/약발) */
   g.textAlign = 'right';
@@ -2627,7 +2858,12 @@ function drawCardPNG(p, img){
   g.shadowBlur = 0; g.shadowOffsetY = 0;
   g.fillStyle = ng; g.fillText(ni.main, 180, nmY);
   g.restore();
-  var subLine = (ni.sub ? ni.sub + ' · ' : '') + '#' + (p.num != null ? p.num : '-') + ' · ' + (p.grade || '') + ' · ' + (p.height || '-') + 'cm';
+  var subBits = [];
+  if(ni.sub) subBits.push(ni.sub);
+  subBits.push('#' + (p.num != null ? p.num : '-'));
+  if(p.grade) subBits.push(p.grade);
+  if(+p.height > 0) subBits.push(p.height + 'cm');
+  var subLine = subBits.join(' · ');
   g.textAlign = 'center'; g.font = '700 9px ' + FONT_CARD(); g.fillStyle = pal.sub;
   g.fillText(subLine, 180, 312);
   /* 가로 구분선 */
@@ -2635,7 +2871,7 @@ function drawCardPNG(p, img){
   dgr.addColorStop(0, 'rgba(0,0,0,0)'); dgr.addColorStop(.12, pal.line); dgr.addColorStop(.88, pal.line); dgr.addColorStop(1, 'rgba(0,0,0,0)');
   g.strokeStyle = dgr; g.lineWidth = 1;
   g.beginPath(); g.moveTo(54, 322.6); g.lineTo(306, 322.6); g.stroke();
-  /* 하단 스탯 2열 × 3행 (좌: PAC·SHO·PAS / 우: DRI·DEF·PHY) */
+  /* 하단 스탯 2열 × 3행 (좌: 주력·슛·연결 / 우: 돌파·수비·체력) */
   var sTop = 329.3, sBot = 419.5, sH = sBot - sTop;
   var vgr = g.createLinearGradient(0, sTop + 5, 0, sBot - 5);
   vgr.addColorStop(0, 'rgba(0,0,0,0)'); vgr.addColorStop(.15, pal.line); vgr.addColorStop(.85, pal.line); vgr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -2742,6 +2978,97 @@ function b64uDec(s){
   for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new TextDecoder().decode(bytes);
 }
+
+/* =====================================================================
+   학부모 공유 개인정보 보호 — 공개 범위 선택(선택 공개) · 이름 가림
+   · 기본값: 이름 가림(김○○) · 사진 비공개 · 나이/학년 비공개 · 키/몸무게 비공개 · 부상 비공개
+   · 공유 훈련 노트·팀 일정·팀 공지·출석률은 기본 공개
+   · 서버(DB) 업데이트 후에는 share_options 가 RPC 에서 서버 측으로도 가려지고,
+     업데이트 전에는 공유 링크의 &o= 설정값으로 화면에서 가린다.
+   ===================================================================== */
+var SHARE_OPT_KEYS = ['name_full','photo','age_grade','body','injury','notes','events','notices','attendance'];
+var SHARE_OPT_DEFAULT = { name_full:false, photo:false, age_grade:false, body:false, injury:false, notes:true, events:true, notices:true, attendance:true };
+var SHARE_OPT_META = [
+  ['name_full', '이름 전체 공개', '끄면 이름을 가려요 (예: 김○○)'],
+  ['photo', '얼굴 사진 공개', '끄면 사진 대신 실루엣으로 보여요'],
+  ['age_grade', '나이·학년 공개', '끄면 나이·학년이 보이지 않아요'],
+  ['body', '키·몸무게 공개', '끄면 키·몸무게가 보이지 않아요'],
+  ['injury', '부상·컨디션 공개', '주의·부상 상태와 부위를 공개해요'],
+  ['notes', '공유 훈련 노트', '공유용 한 줄·태그만 (내부 메모는 항상 비공개)'],
+  ['events', '팀 일정', '다가오는 팀 일정을 보여줘요'],
+  ['notices', '팀 공지', '팀 공지사항을 보여줘요'],
+  ['attendance', '출석률', '이 선수의 출석률을 보여줘요']
+];
+function defaultShareOptions(){ return Object.assign({}, SHARE_OPT_DEFAULT); }
+function normalizeShareOptions(src){
+  var o = defaultShareOptions();
+  if(src && typeof src === 'object'){ SHARE_OPT_KEYS.forEach(function(k){ if(typeof src[k] === 'boolean') o[k] = src[k]; }); }
+  return o;
+}
+function shareOptsOf(p){ return normalizeShareOptions(p && p._shareOptions); }
+function shareOptFlags(o){ return SHARE_OPT_KEYS.map(function(k){ return o[k] ? '1' : '0'; }).join(''); }
+function shareOptsFromFlags(s){
+  var o = defaultShareOptions();
+  s = String(s == null ? '' : s);
+  if(s.length !== SHARE_OPT_KEYS.length) return o;
+  SHARE_OPT_KEYS.forEach(function(k, i){ if(s.charAt(i) === '0' || s.charAt(i) === '1') o[k] = s.charAt(i) === '1'; });
+  return o;
+}
+function isDefaultShareOpts(o){ return shareOptFlags(o) === shareOptFlags(SHARE_OPT_DEFAULT); }
+function maskPlayerName(name){
+  var s = String(name == null ? '' : name).trim();
+  if(!s) return '선수';
+  if(s.length === 1) return '○';
+  return s.charAt(0) + new Array(s.length).join('○');
+}
+function shareLocalKey(pid){ return 'teamlink_shareopt_' + String(pid || ''); }
+function readLocalShareOpts(pid){
+  try{ var raw = localStorage.getItem(shareLocalKey(pid)); return raw ? normalizeShareOptions(JSON.parse(raw)) : null; }catch(e){ return null; }
+}
+function writeLocalShareOpts(pid, o){
+  try{ localStorage.setItem(shareLocalKey(pid), JSON.stringify(normalizeShareOptions(o))); }catch(e){}
+}
+function shareQuerySuffix(p){
+  var o = shareOptsOf(p);
+  return isDefaultShareOpts(o) ? '' : ('&o=' + shareOptFlags(o));
+}
+/* 서버 RPC 응답(구버전 v1)을 클라이언트에서 안전하게 가린다 — DB 업데이트 전에도 안전 기본값 보장 */
+function redactSharePayload(d, o){
+  if(!d || !d.player) return d;
+  o = normalizeShareOptions(o);
+  var q = Object.assign({}, d.player);
+  if(!o.name_full){ q.name = maskPlayerName(q.name); q.en_name = ''; }
+  if(!o.photo) q.photo = null;
+  if(!o.age_grade){ q.grade = ''; q.age = 0; }
+  if(!o.body){ q.height = 0; q.weight = 0; }
+  if(!o.injury) q.injury = { status:'ok', part:'', returnDate:'' };
+  delete q.id; delete q.share_token;
+  var ini = Object.assign({}, d.initial || {});
+  if(!o.body){ ini.height = 0; ini.weight = 0; }
+  var hist = (d.history || []).map(function(h){ var x = Object.assign({}, h); if(!o.body){ x.height = 0; x.weight = 0; } return x; });
+  var team = Object.assign({}, d.team || {}); delete team.id;
+  return Object.assign({}, d, {
+    v: 2, privacy: o, player: q, team: team, initial: ini, history: hist,
+    notes: o.notes ? (d.notes || []) : [],
+    events: o.events ? (d.events || []) : [],
+    notices: o.notices ? (d.notices || []) : [],
+    attendance: o.attendance ? (d.attendance || []) : []
+  });
+}
+/* 내 기기 미리보기용: 원본 선수 객체를 공개 범위대로 가린 사본 */
+function shareViewPlayer(p){
+  var o = shareOptsOf(p);
+  var q = Object.assign({}, p);
+  if(!o.name_full){ q.name = maskPlayerName(p.name); q.enName = ''; }
+  if(!o.photo) delete q.photo;
+  if(!o.age_grade){ q.grade = ''; q.age = 0; }
+  if(!o.body){ q.height = 0; q.weight = 0; }
+  if(!o.injury) q.injury = { status:'ok', part:'', returnDate:'' };
+  q.history = (p.history || []).map(function(h){ var x = Object.assign({}, h); if(!o.body){ x.height = 0; x.weight = 0; } return x; });
+  q.notes = o.notes ? (p.notes || []) : [];
+  return q;
+}
+
 function buildShareSnap(p, team){
   var t = team || T(), ini = initialOf(p);
   var pr = 0, lt = 0, ab = 0, tot = 0, pts = 0;
@@ -2801,7 +3128,7 @@ function shareUrl(id){
   if(CLOUD_ACTIVE && !SNAP){
     var cp0 = null;
     S.teams.forEach(function(tm){ (tm.players || []).forEach(function(x){ if(x.id === id && !cp0) cp0 = x; }); });
-    if(cp0 && cp0._shareToken) return base + '?share=' + encodeURIComponent(cp0._shareToken);
+    if(cp0 && cp0._shareToken) return base + '?share=' + encodeURIComponent(cp0._shareToken) + shareQuerySuffix(cp0);
   }
   var link = base + '?view=player&id=' + encodeURIComponent(id);
   var p = null, team = null;
@@ -2841,6 +3168,60 @@ function syncUrl(){
       history.replaceState(null, '', url);
     }
   }catch(e){}
+}
+
+
+/* ---------- 공유 범위·중지·재발급 ---------- */
+function sharePlayerById(pid){ var t = T(); return (t.players || []).find(function(x){ return x.id === pid; }) || null; }
+function persistShareOptions(p, opts){
+  var o = normalizeShareOptions(opts || p._shareOptions); p._shareOptions = o;
+  writeLocalShareOpts(p.id, o);
+  if(CLOUD_ACTIVE && CLOUD.sharePrivacyReady && CLOUD.db && CLOUD.user){
+    CLOUD.db.from('teamlink_players').update({ share_options: o }).eq('id', p.id).then(function(r){
+      if(r && r.error){ try{ console.warn('[Team Link] 공유 설정 저장 경고:', errMsg(r.error)); }catch(e0){} }
+    });
+  }
+}
+function toggleShareOption(key){
+  var p = sharePlayerById(UI.sharePid); if(!p || SHARE_OPT_KEYS.indexOf(key) < 0) return;
+  var o = shareOptsOf(p); o[key] = !o[key];
+  persistShareOptions(p, o);
+  renderSheet();
+  toast(o[key] ? '공유 화면에 공개로 바꿨어요' : '공유 화면에서 가려요');
+}
+function sharePrivacyToastNotReady(){
+  toast('공유 중지·재발급은 서버(DB) 업데이트 후 사용할 수 있어요 · 아래 SQL 실행 안내를 확인해 주세요');
+}
+function toggleShareEnabled(pid){
+  var p = sharePlayerById(pid); if(!p) return;
+  if(!(CLOUD_ACTIVE && CLOUD.sharePrivacyReady)){ sharePrivacyToastNotReady(); return; }
+  var next = !(p._shareEnabled !== false);
+  if(!next && !confirm('이 선수의 공유를 중지할까요?\n지금까지 보낸 링크도 더 이상 열리지 않아요.')) return;
+  CLOUD.db.rpc('teamlink_set_player_share', { p_player: p.id, p_enabled: next, p_options: shareOptsOf(p), p_expire_days: null }).then(function(r){
+    if(r && r.error){ toast('공유 설정 저장 실패: ' + errMsg(r.error)); return; }
+    toast(next ? '공유를 다시 켰어요' : '공유를 중지했어요 · 기존 링크가 더 이상 열리지 않아요');
+    return cloudLoad(true);
+  });
+}
+function rotateShareToken(pid){
+  var p = sharePlayerById(pid); if(!p) return;
+  if(!(CLOUD_ACTIVE && CLOUD.sharePrivacyReady)){ sharePrivacyToastNotReady(); return; }
+  if(!confirm('새 공유 링크를 발급할까요?\n지금까지 보낸 링크는 즉시 끊어지고 다시 열리지 않아요.')) return;
+  CLOUD.db.rpc('teamlink_rotate_player_share', { p_player: p.id }).then(function(r){
+    if(r && r.error){ toast('새 링크 재발급 실패: ' + errMsg(r.error)); return; }
+    toast('새 공유 링크를 발급했어요 · 이전 링크는 끊겼어요');
+    return cloudLoad(true);
+  });
+}
+function changeShareExpire(days){
+  var p = sharePlayerById(UI.sharePid); if(!p) return;
+  if(!(CLOUD_ACTIVE && CLOUD.sharePrivacyReady)) return;
+  var d = parseInt(days, 10); if(isNaN(d)) return;
+  CLOUD.db.rpc('teamlink_set_player_share', { p_player: p.id, p_enabled: p._shareEnabled !== false, p_options: shareOptsOf(p), p_expire_days: d }).then(function(r){
+    if(r && r.error){ toast('만료 설정 저장 실패: ' + errMsg(r.error)); return; }
+    toast(d > 0 ? (d + '일 뒤 링크가 만료되도록 설정했어요') : '링크 만료를 없앴어요');
+    return cloudLoad(true);
+  });
 }
 
 function renderSheet(){
@@ -3052,6 +3433,65 @@ function renderSheet(){
         '</div>' +
       '</div>' +
     '</div>';
+  } else if(UI.sheet === 'formSlot'){
+    var fsT = T(); var fsF = loadFormation(fsT);
+    var fsSlot = UI.formSlot || '';
+    var fsDef = (FORMATIONS[fsF.formation] || []).find(function(x){ return x.id === fsSlot; });
+    var fsAt = formationSlotMap(fsF);
+    var fsPid = fsAt[fsSlot] || '';
+    var fsRole = fsDef ? fsDef.role : '';
+    var fsPs = (fsT.players || []).slice().sort(function(a,b){
+      var am = (a.pos === fsRole) ? 0 : 1, bm = (b.pos === fsRole) ? 0 : 1;
+      return am - bm || (Number(a.num) || 0) - (Number(b.num) || 0);
+    });
+    sh.innerHTML = '<div class="sheet-bg" data-action="close-sheet">' +
+      '<div class="sheet" role="dialog" aria-label="포메이션 자리 배치">' +
+        '<div class="sheet-h"><b>' + esc(fsSlot) + ' 자리 · ' + esc(fsF.formation) + '</b><button class="sheet-x" data-action="close-sheet" aria-label="닫기">✕</button></div>' +
+        '<div class="sheet-body">' +
+          '<p class="hint">' + (fsRole ? (esc(fsRole) + ' 포지션 선수를 먼저 보여줘요.') : '') + ' 선수를 고르면 이 자리에 배치돼요.</p>' +
+          '<div class="form-pick-list">' +
+            fsPs.map(function(pp){
+              return '<button type="button" class="form-pick-row' + (pp.id === fsPid ? ' on' : '') + '" data-action="form-assign" data-slot="' + esc(fsSlot) + '" data-id="' + esc(pp.id) + '">' +
+                '<span class="fp-mini">' + esc(pp.num) + '</span><span>' + esc(pp.name) + ' · ' + esc(pp.pos) + '</span><small>' + (pp.id === fsPid ? '현재 이 자리' : (pp.pos === fsRole ? '같은 포지션' : esc(pp.grade || ''))) + '</small></button>';
+            }).join('') +
+          '</div>' +
+          (fsPid ? '<button type="button" class="btn ghost wide" data-action="form-clear" data-slot="' + esc(fsSlot) + '">이 자리 비우기</button>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  } else if(UI.sheet === 'shareSettings'){
+    var ssP = sharePlayerById(UI.sharePid);
+    if(!ssP){ sh.innerHTML = ''; return; }
+    var ssO = shareOptsOf(ssP);
+    var ssOn = ssP._shareEnabled !== false;
+    var ssReady = !!(CLOUD_ACTIVE && CLOUD.sharePrivacyReady);
+    var ssExp = ssP._shareExpiresAt || '';
+    var ssExpSel = '<select class="inp" id="shareExpireSel"' + (ssReady ? '' : ' disabled') + ' aria-label="공유 링크 만료">' +
+      '<option value="0"' + (!ssExp ? ' selected' : '') + '>만료 없음 (계속 열림)</option>' +
+      '<option value="7">7일 뒤 만료</option><option value="30">30일 뒤 만료</option></select>';
+    sh.innerHTML = '<div class="sheet-bg" data-action="close-sheet">' +
+      '<div class="sheet" role="dialog" aria-label="공유 링크 설정">' +
+        '<div class="sheet-h"><b>🔒 공유 링크 설정</b><button class="sheet-x" data-action="close-sheet" aria-label="닫기">✕</button></div>' +
+        '<div class="sheet-body">' +
+          '<div class="share-status ' + (ssOn ? 'on' : 'off') + '">' + (ssOn ? '🟢 공유 중' : '⛔ 공유 중지됨') + (ssExp ? (' · 만료 ' + fmtDot(String(ssExp).slice(0,10))) : '') + ' <span style="margin-left:auto;font-weight:700;font-size:11.5px">' + esc(ssP.name) + '</span></div>' +
+          '<p class="sheet-note">공유 링크는 <b>링크를 아는 사람이면 누구나(로그인 없이)</b> 열 수 있어요. 아래에서 <b>공개할 항목만</b> 켜 두세요. <b>코치 내부 메모</b>는 어떤 설정에서도 공개되지 않아요.</p>' +
+          (ssReady ? '' : '<div class="share-notready" style="background:#FEF3C7;color:#92400E;border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.5">ℹ️ 지금은 아래 <b>공개 범위</b>가 공유 링크에 함께 담겨 바로 반영돼요. <b>공유 중지 · 새 링크 재발급 · 만료</b>는 Supabase DB 업데이트(SQL) 후 켜져요.</div>') +
+          '<div class="share-opt-list" style="display:flex;flex-direction:column;gap:6px">' +
+            SHARE_OPT_META.map(function(m){
+              var on = !!ssO[m[0]];
+              return '<button type="button" class="share-opt' + (on ? ' on' : '') + '" data-action="share-opt" data-v="' + m[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span>' + esc(m[1]) + '<small>' + esc(m[2]) + '</small></span><i>' + (on ? '공개' : '비공개') + '</i></button>';
+            }).join('') +
+          '</div>' +
+          '<label class="flabel">공유 링크 만료 <small>DB 업데이트 후 사용</small>' + ssExpSel + '</label>' +
+          '<div class="btn-row2">' +
+            '<button type="button" class="btn ghost" data-action="share-rotate" data-id="' + esc(ssP.id) + '">🔁 새 링크 재발급</button>' +
+            '<button type="button" class="btn ' + (ssOn ? 'danger' : 'em') + '" data-action="share-toggle" data-id="' + esc(ssP.id) + '">' + (ssOn ? '⏸ 공유 중지' : '▶ 공유 다시 켜기') + '</button>' +
+          '</div>' +
+          '<p class="hint">· <b>새 링크 재발급</b>을 누르면 지금까지 보낸 링크는 즉시 끊어지고 새 주소가 만들어져요.<br>· <b>공유 중지</b> 후에는 링크를 열어도 ‘선수를 찾을 수 없어요’로 안내돼요.</p>' +
+          '<button type="button" class="btn ghost wide" data-action="close-sheet">닫기</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
   } else if(UI.sheet === 'terms'){
     sh.innerHTML = '<div class="sheet-bg" data-action="close-sheet">' +
       '<div class="sheet" role="dialog" aria-label="이용약관">' +
@@ -3150,13 +3590,13 @@ function fbSend(){
   if(msg.length < 2){ toast('내용을 한두 줄 적어 주세요'); var m0 = $('fbMsg'); if(m0) m0.focus(); return; }
   if(msg.length > 300) msg = msg.slice(0, 300);
   var localDone = function(){
-    fbStoreLocal({ app_name: 'team-link', category: cat, message: msg, contact: contact || null, created_at: new Date().toISOString() });
+    fbStoreLocal({ app_name: 'team-link', kind: cat, content: msg, contact: contact || null, user_role: (CLOUD.profile && CLOUD.profile.role) || null, page: String(location.pathname + location.search).slice(0, 120), created_at: new Date().toISOString() });
     UI.fbDone = { mode: 'local', cat: cat, msg: msg, mailto: fbMailto(cat, msg, contact) };
     UI.fbMsg = ''; UI.fbContact = '';
     renderSheet();
   };
   if(CLOUD_ACTIVE && CLOUD.user && CLOUD.db){
-    var row = { app_name: 'team-link', category: cat, message: msg, contact: contact || null, user_id: CLOUD.user.id };
+    var row = { app_name: 'team-link', user_id: CLOUD.user.id, user_role: (CLOUD.profile && CLOUD.profile.role) || '', kind: cat, content: msg, contact: contact || null, page: String(location.pathname + location.search).slice(0, 120) };
     try{
       CLOUD.db.from('app_feedback').insert(row).then(function(r){
         if(r && r.error){ localDone(); return; }
@@ -3247,7 +3687,24 @@ document.addEventListener('click', function(e){
   }
   if(a === 'chip-pos'){ UI.pos = el.dataset.v; render(true); return; }
   if(a === 'chip-cond'){ UI.cond = el.dataset.v; render(true); return; }
-  if(a === 'toggle-grid'){ UI.grid = !UI.grid; render(true); return; }
+  if(a === 'toggle-grid'){ UI.view = (UI.view === 'formation') ? 'grid' : ((UI.view === 'grid') ? 'list' : 'grid'); UI.grid = (UI.view === 'grid'); render(true); return; }
+  if(a === 'toggle-formation'){ UI.view = (UI.view === 'formation') ? 'grid' : 'formation'; UI.grid = (UI.view === 'grid'); render(true); return; }
+  if(a === 'form-slot'){ UI.formSlot = el.dataset.slot || null; UI.sheet = 'formSlot'; renderSheet(); return; }
+  if(a === 'form-assign'){ formAssign(el.dataset.slot || UI.formSlot, id || ''); return; }
+  if(a === 'form-clear'){ formAssign(el.dataset.slot || UI.formSlot, ''); return; }
+  if(a === 'form-auto'){ formAutoAssign(); return; }
+  if(a === 'form-clear-all'){
+    var fct = T(); if(fct){ var fcf = loadFormation(fct); fcf.slots = {}; saveFormation(fct, fcf); render(true); toast('포메이션 배치를 비웠어요'); }
+    return;
+  }
+  if(a === 'open-share-settings'){
+    var ssp = T().players.find(function(x){ return x.id === (id || UI.detailId); });
+    if(!ssp){ toast('선수를 찾지 못했어요'); return; }
+    UI.sharePid = ssp.id; UI.sheet = 'shareSettings'; renderSheet(); return;
+  }
+  if(a === 'share-opt'){ toggleShareOption(el.dataset.v); return; }
+  if(a === 'share-rotate'){ rotateShareToken(id || UI.sharePid); return; }
+  if(a === 'share-toggle'){ toggleShareEnabled(id || UI.sharePid); return; }
   if(a === 'open-add'){ UI.newPhoto = null; UI.addAgeManual = false; UI.sheet = 'add'; renderSheet(); return; }
   if(a === 'open-team'){ UI.newTeamLogo = null; UI.sheet = 'team'; renderSheet(); return; }
   if(a === 'team-logo-pick'){ var tli = $('teamLogoFile'); if(tli) tli.click(); return; }
@@ -3526,7 +3983,7 @@ document.addEventListener('click', function(e){
     var tnp = T().players.find(function(x){ return x.id === id; });
     if(!tnp) return;
     tnp.tone = el.dataset.v === 'color' ? 'color' : 'mono';
-    commit(tnp.tone === 'mono' ? '인물 톤: 아이콘 톤 (세피아·모노)' : '인물 톤: 원본 컬러');
+    commit(tnp.tone === 'mono' ? '인물 톤: 흑백 톤 (세피아·모노)' : '인물 톤: 원본 컬러');
     render(true);
     return;
   }
@@ -3716,6 +4173,17 @@ document.addEventListener('input', function(e){
 
 document.addEventListener('change', function(e){
   var t = e.target;
+  if(t && t.id === 'formPreset'){
+    var fpt = T(); if(!fpt) return;
+    if(!FORMATIONS[t.value]) return;
+    var fpf = loadFormation(fpt); fpf.formation = t.value;
+    var validSlots = FORMATIONS[t.value].map(function(x){ return x.id; });
+    var nslots = {}; Object.keys(fpf.slots).forEach(function(pid){ if(validSlots.indexOf(fpf.slots[pid]) >= 0) nslots[pid] = fpf.slots[pid]; });
+    fpf.slots = nslots;
+    saveFormation(fpt, fpf); render(true); toast(t.value + ' 포메이션으로 바꿨어요');
+    return;
+  }
+  if(t && t.id === 'shareExpireSel'){ changeShareExpire(t.value); return; }
   if(t.id === 'teamSel'){ switchTeam(t.value); return; }
   if(CLOUD_ACTIVE && cloudChange(t)) return;
   if(t.id === 'teamAge'){ T().age = t.value; save(); render(true); return; }
@@ -3843,7 +4311,8 @@ var CLOUD = {
   user: null, profile: null, loading: false, queuedAgain: false, firstRender: true,
   channel: null, pollTimer: null, reloadTimer: null, lastJson: '', rendered: false, pendingSig: '',
   pendingPlayer: null, pendingTeam: null, patchTimer: null, teamPatchTimer: null,
-  shareMode: false, shareLoading: false, shareToken: null, shareTimer: null, shareLastJson: '',
+  shareMode: false, shareLoading: false, shareToken: null, shareTimer: null, shareLastJson: '', shareLinkOpts: null,
+  sharePrivacyReady: false, formationCol: false, logoCol: false,
   authMode: 'login', authRole: 'coach', authBusy: false, authMsg: '',
   authForm: { name:'', email:'', pw:'', agree:false },
   consentFor: null, consentCheck: false
@@ -3851,28 +4320,30 @@ var CLOUD = {
 
 /* ---------- 이용약관 · 개인정보처리방침 (모달 내용) ---------- */
 var LEGAL_TERMS_HTML =
-  '<p><b>Team Link(팀링크) 이용약관</b> · 시행일 2026년 12월 31일 · 무료 서비스</p>' +
-  '<p>1. <b>서비스</b> — Team Link 는 축구 클럽·유소년 팀의 선수 관리, FC온라인풍 선수 카드·육각형 스탯, 일정·출석, 훈련 노트, 공지, 학부모 공유 링크를 제공하는 무료 웹앱입니다. 팀 개수·선수 인원에 제한이 없습니다.</p>' +
+  '<p><b>Team Link(팀링크) 이용약관</b> · 시행일 2027년 1월 2일 · 무료 서비스</p>' +
+  '<p>1. <b>서비스</b> — Team Link 는 축구 클럽·유소년 팀의 선수 관리, 유소년 선수 카드·육각형 스탯, 포메이션 보드, 일정·출석, 훈련 노트, 공지, 학부모 공유 링크를 제공하는 무료 웹앱입니다. 팀 개수·선수 인원에 제한이 없습니다.</p>' +
   '<p>2. <b>계정</b> — 코치·총감독은 이메일로 계정을 만들고, 초대받은 코치는 총감독의 승인 후 같은 팀을 함께 관리할 수 있습니다. 계정 정보는 안전하게 관리해 주세요.</p>' +
-  '<p>3. <b>금지 행위</b> — 다른 팀·다른 사람의 정보에 무단으로 접근하는 행위, 허위 정보 등록, 미성년자 사진을 보호자 동의 없이 올리는 행위, 서비스 운영을 방해하는 행위를 금지합니다.</p>' +
-  '<p>4. <b>데이터</b> — 팀·선수·훈련 기록의 내용과 정확성에 대한 책임은 이를 입력한 코치·팀에 있습니다. Team Link 는 무료 서비스이며, 서비스가 중단되거나 데이터가 유실될 수 있으니 중요한 자료는 <b>데이터 내보내기</b>로 백업해 주세요.</p>' +
-  '<p>5. <b>이용 제한·해지</b> — 약관을 위반하거나 서비스 운영에 지장을 주는 계정은 이용이 제한될 수 있습니다. 언제든 로그아웃하고 데이터 삭제를 요청할 수 있습니다.</p>' +
-  '<p>6. <b>책임의 한계</b> — 무료 서비스는 “있는 그대로” 제공되며, 천재지변·통신 장애·외부 서비스(Supabase·GitHub 등) 장애로 인한 손해에 대해 법령이 허용하는 범위에서 책임을 지지 않습니다.</p>' +
-  '<p>7. <b>약관 변경</b> — 내용이 바뀌면 앱 안에 공지합니다. 변경 후 계속 이용하면 변경된 약관에 동의한 것으로 봅니다.</p>' +
-  '<p>8. <b>준거법</b> — 대한민국 법률에 따릅니다.</p>' +
-  '<p>운영자: 팀링크 운영팀(대표: 손영호) · 문의: zeroness05@gmail.com</p>';
+  '<p>3. <b>금지 행위</b> — 다른 팀·다른 사람의 정보에 무단으로 접근하는 행위, 허위 정보 등록, 미성년자 사진을 보호자 동의 없이 올리는 행위, 서비스 운영을 방해하는 행위, 서비스의 화면·디자인·카드·문구·코드·로고 등을 무단으로 복제·배포·재배포·수정하거나 상업적으로 도용하는 행위를 금지합니다.</p>' +
+  '<p>4. <b>지식재산권 · 저작권</b> — Team Link의 명칭·로고·화면 디자인·선수 카드 디자인·아이콘·문구·소스 코드와 이에 기반한 결과물의 저작권 및 지식재산권은 운영자에게 있습니다. 운영자의 사전 서면 동의 없이 복제·복제물 배포·재배포·2차적 저작물 작성·상업적 이용·타 서비스나 앱에의 도용·역설계를 할 수 없습니다. 이를 위반하면 저작권법 등 관련 법령에 따라 법적 책임을 질 수 있습니다.</p>' +
+  '<p>5. <b>데이터</b> — 팀·선수·훈련 기록의 내용과 정확성에 대한 책임은 이를 입력한 코치·팀에 있습니다. Team Link 는 무료 서비스이며, 서비스가 중단되거나 데이터가 유실될 수 있으니 중요한 자료는 <b>데이터 내보내기</b>로 백업해 주세요.</p>' +
+  '<p>6. <b>이용 제한·해지</b> — 약관을 위반하거나 서비스 운영에 지장을 주는 계정은 이용이 제한될 수 있습니다. 언제든 로그아웃하고 데이터 삭제를 요청할 수 있습니다.</p>' +
+  '<p>7. <b>책임의 한계</b> — 무료 서비스는 “있는 그대로” 제공되며, 천재지변·통신 장애·외부 서비스(Supabase·GitHub 등) 장애로 인한 손해에 대해 법령이 허용하는 범위에서 책임을 지지 않습니다.</p>' +
+  '<p>8. <b>약관 변경</b> — 내용이 바뀌면 앱 안에 공지합니다. 변경 후 계속 이용하면 변경된 약관에 동의한 것으로 봅니다.</p>' +
+  '<p>9. <b>준거법</b> — 대한민국 법률에 따릅니다.</p>' +
+  '<p>운영자: 팀링크 운영팀(대표: 손영호) · 문의: zeroness05@gmail.com<br>© 2027 Team Link(팀링크) All rights reserved. 무단 복제·재배포·상업적 도용 금지.</p>';
 
 var LEGAL_PRIVACY_HTML =
-  '<p><b>Team Link(팀링크) 개인정보처리방침</b> · 시행일 2026년 12월 31일</p>' +
+  '<p><b>Team Link(팀링크) 개인정보처리방침</b> · 시행일 2027년 1월 2일</p>' +
   '<p>1. <b>수집하는 정보</b><br>· 계정: 이메일, 이름(표시명), 역할(코치/학부모)<br>· 팀·선수: 이름, 등번호, 포지션, 학년·나이, 키·몸무게, 스탯, 팀 일정·출석, 훈련 노트(공유용 문장·코치 내부 메모)<br>· 민감정보: 선수 <b>얼굴 사진</b>, <b>부상·컨디션</b>(상태·부위·복귀 예정일)</p>' +
   '<p>2. <b>이용 목적</b> — 선수 카드·성장 기록 표시, 팀 훈련·일정·출석 관리, 학부모 공유 링크 제공. 그 밖의 목적·광고·판매에 이용하지 않습니다.</p>' +
-  '<p>3. <b>보관·처리 위탁</b> — 데이터는 Supabase(무료 플랜, 해외 서버)에 암호화되어 저장되며, 비로그인 사용자는 접근할 수 없습니다. 학부모 공유 링크(<b>share_token</b>)는 추측할 수 없는 주소로, 그 선수의 공개 정보만 최신 상태로 보여 줍니다.</p>' +
-  '<p>4. <b>만 14세 미만 아동</b> — 만 14세 미만 선수의 <b>사진·부상 정보</b>는 <b>보호자(법정대리인)의 동의</b>를 확인한 뒤에만 등록할 수 있으며, 동의 시각을 함께 저장합니다. 동의 없이 등록하면 서버(DB)에서도 저장을 거부합니다.</p>' +
-  '<p>5. <b>코치 내부 메모</b> — 내부 메모(internal_text)는 팀 코치만 볼 수 있고 <b>학부모 공유 화면에는 절대 표시되지 않습니다</b>.</p>' +
-  '<p>6. <b>제3자 제공</b> — 법령에 따른 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다.</p>' +
-  '<p>7. <b>이용자의 권리</b> — 언제든 열람·정정·삭제·동의 철회를 요청할 수 있습니다. 코치는 선수 삭제·사진 삭제·메모 삭제로, 학부모는 코치·운영자에게 요청하여 처리할 수 있습니다.</p>' +
-  '<p>8. <b>보관 기간과 파기</b> — 선수·팀을 삭제하면 사진·노트·성장 기록·출석이 함께 지워지며 복구할 수 없습니다. 계정 삭제를 요청하면 계정과 프로필을 지체 없이 파기합니다.</p>' +
-  '<p>9. <b>문의처</b> — 운영자: 팀링크 운영팀(대표: 손영호) · 이메일: zeroness05@gmail.com</p>';
+  '<p>3. <b>보관·처리 위탁</b> — 데이터는 Supabase(무료 플랜, 해외 서버)에 암호화되어 저장되며, 비로그인 사용자는 로그인 사용자 테이블에 직접 접근할 수 없습니다. 학부모 공유 링크(<b>share_token</b>, 추측할 수 없는 uuid)는 그 선수의 공개 항목만 최신 상태로 보여 줍니다.</p>' +
+  '<p>4. <b>학부모 공유 링크로 공개되는 정보</b> — 공유 링크를 아는 사람은 누구나(비로그인 포함) 아래 항목 중 <b>코치가 공개로 선택한 항목만</b> 볼 수 있습니다.<br>· 기본 공개: 이름(가운데 가림, 예: 김○○), 등번호·포지션·주발·약발·스탯·선수 카드, 공유 훈련 노트(공유용 한 줄·태그), 팀 일정, 팀 공지, 이 선수의 출석률<br>· <b>기본 비공개(코치가 켜야 공개)</b>: 이름 전체, 얼굴 사진, 나이·학년, 키·몸무게, 부상·컨디션(상태·부위·복귀 예정일)<br>· <b>어떤 경우에도 공개되지 않음</b>: 코치 내부 메모, 초대 이메일, 다른 선수의 정보<br>· 코치는 선수별 <b>공유 설정</b>에서 항목별 공개 여부를 바꾸고, <b>공유 중지</b>·<b>새 링크 재발급</b>·<b>만료</b>로 링크를 언제든 회수할 수 있습니다.</p>' +
+  '<p>5. <b>만 14세 미만 아동</b> — 만 14세 미만 선수의 <b>사진·부상 정보</b>는 <b>보호자(법정대리인)의 동의</b>를 확인한 뒤에만 등록할 수 있으며, 동의 시각을 함께 저장합니다. 동의 없이 등록하면 서버(DB)에서도 저장을 거부합니다.</p>' +
+  '<p>6. <b>코치 내부 메모</b> — 내부 메모(internal_text)는 팀 코치만 볼 수 있고 <b>학부모 공유 화면에는 절대 표시되지 않습니다</b>.</p>' +
+  '<p>7. <b>제3자 제공</b> — 법령에 따른 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다.</p>' +
+  '<p>8. <b>이용자의 권리</b> — 언제든 열람·정정·삭제·동의 철회를 요청할 수 있습니다. 코치는 선수 삭제·사진 삭제·메모 삭제·공유 중지로, 학부모는 코치·운영자에게 요청하여 처리할 수 있습니다.</p>' +
+  '<p>9. <b>보관 기간과 파기</b> — 선수·팀을 삭제하면 사진·노트·성장 기록·출석이 함께 지워지며 복구할 수 없습니다. 계정 삭제를 요청하면 계정과 프로필을 지체 없이 파기합니다.</p>' +
+  '<p>10. <b>문의처</b> — 운영자: 팀링크 운영팀(대표: 손영호) · 이메일: zeroness05@gmail.com</p>';
 
 function legalCardHtml(){
   return '<div class="mcard legal-card">' +
@@ -3943,7 +4414,7 @@ function renderAuthScreen(){
   var msg = CLOUD.sdkError ? '서버(Supabase)에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.' : (CLOUD.authMsg || '');
   var html = '<div class="page auth-page">' +
     '<div class="auth-hero"><div class="auth-logo">⚽</div><h2><b>TEAM</b> LINK <small>팀링크</small></h2>' +
-      '<p>축구 클럽·유소년 팀 선수 관리&nbsp;· FC온라인풍 선수 카드&nbsp;· 학부모 실시간 공유</p></div>' +
+      '<p>축구 클럽·유소년 팀 선수 관리&nbsp;· 유소년 선수 카드&nbsp;· 포메이션&nbsp;· 학부모 실시간 공유</p></div>' +
     (CLOUD.sdkError
       ? '<div class="card auth-card"><p class="auth-msg">' + esc(msg) + '</p><button class="btn em wide" data-action="auth-retry">다시 연결(새로고침)</button></div>'
       : '<div class="card auth-card">' +
@@ -3966,6 +4437,7 @@ function renderAuthScreen(){
       '</div>') +
     '<div class="legal-links"><button class="btn ghost" data-action="open-terms">📄 이용약관</button><button class="btn ghost" data-action="open-privacy">🔒 개인정보처리방침</button></div>' +
     '<p class="auth-foot">무료 서비스 · 팀 개수 무제한</p>' +
+    copyFoot() +
   '</div>';
   var main = $('main');
   if(main){ main.innerHTML = html; main.scrollTop = 0; }
@@ -3987,6 +4459,7 @@ function renderNoTeamScreen(){
     '</div>' +
     accountCardHtml() +
     legalCardHtml() +
+    copyFoot() +
   '</div>';
   renderSheet();
   document.title = 'Team Link · 팀 등록';
@@ -4008,6 +4481,7 @@ function renderParentScreen(){
     '</div>' +
     accountCardHtml() +
     legalCardHtml() +
+    copyFoot() +
   '</div>';
   renderSheet();
   document.title = 'Team Link · 학부모';
@@ -4158,6 +4632,9 @@ function playerFromRow(row, histories, notes){
       return { id: n.id, date: dateStr(n.date), good: Array.isArray(n.good_tags) ? n.good_tags.slice() : [], next: Array.isArray(n.next_tags) ? n.next_tags.slice() : [], share: n.shared_text || '', memo: n.internal_text || '' };
     }),
     _shareToken: row.share_token,
+    _shareEnabled: row.share_enabled !== false,
+    _shareOptions: (row.share_options && typeof row.share_options === 'object') ? normalizeShareOptions(row.share_options) : (readLocalShareOpts(row.id) || defaultShareOptions()),
+    _shareExpiresAt: row.share_expires_at || null,
     _guardianConsentAt: row.guardian_consent_at || null
   };
   if(row.tier_override && row.tier_override !== 'auto') p.cardStyle = row.tier_override;
@@ -4201,7 +4678,8 @@ function buildCloudState(raw){
       var st = m.role === 'owner' ? 'owner' : (m.status === 'active' ? 'approved' : 'pending');
       return { id: m.id, name: nm, email: m.invite_email || (prof && prof.email) || '', role: m.role === 'owner' ? '총감독' : '코치', status: st, userId: m.user_id || null };
     });
-    return { id: t.id, ownerId: t.owner_id, name: t.name || '', age: t.age_group || '', area: t.region || '', coach: t.coach_name || '', kit: t.color || 'emerald', players: players, events: events, notices: notices, staff: staff };
+    return { id: t.id, ownerId: t.owner_id, name: t.name || '', age: t.age_group || '', area: t.region || '', coach: t.coach_name || '', kit: t.color || 'emerald', players: players, events: events, notices: notices, staff: staff,
+      formation: (t.formation_json && typeof t.formation_json === 'object') ? t.formation_json : null, logo: t.logo_url || '' };
   });
   return { teams: teams, activeTeamId: '' };
 }
@@ -4260,6 +4738,9 @@ function cloudLoad(force){
   }).then(function(raw){
     CLOUD.loading = false;
     CLOUD.queuedAgain = false;
+    CLOUD.sharePrivacyReady = (raw.players || []).some(function(r){ return r && Object.prototype.hasOwnProperty.call(r, 'share_enabled'); });
+    CLOUD.formationCol = (raw.teams || []).some(function(t){ return t && Object.prototype.hasOwnProperty.call(t, 'formation_json'); });
+    CLOUD.logoCol = (raw.teams || []).some(function(t){ return t && Object.prototype.hasOwnProperty.call(t, 'logo_url'); });
     var built = buildCloudState(raw);
     if(S && S.activeTeamId) built.activeTeamId = S.activeTeamId;
     S = built;
@@ -4672,7 +5153,7 @@ function cloudClick(e, el, a, id){
     }
     else if(a === 'set-tone'){
       ppatch.tone = el.dataset.v === 'color' ? 'color' : 'mono';
-      pmsg = ppatch.tone === 'mono' ? '인물 톤: 아이콘 톤 (세피아·모노)' : '인물 톤: 원본 컬러';
+      pmsg = ppatch.tone === 'mono' ? '인물 톤: 흑백 톤 (세피아·모노)' : '인물 톤: 원본 컬러';
     }
     else if(a === 'set-wf'){ ppatch.weak_foot = clampInt(el.dataset.v, 1, 5, 3); }
     CLOUD.db.from('teamlink_players').update(ppatch).eq('id', id).then(function(r){
@@ -4857,8 +5338,9 @@ function cloudClick(e, el, a, id){
     var cpl = null;
     S.teams.forEach(function(tm){ (tm.players || []).forEach(function(x){ if(x.id === cpid && !cpl) cpl = x; }); });
     if(!cpl || !cpl._shareToken){ toast('공유 링크를 만들 수 없어요 · 잠시 후 다시 시도해 주세요'); return true; }
+    if(cpl._shareEnabled === false){ toast('공유가 중지된 선수예요 · 공유 설정에서 다시 켜거나 새 링크를 발급해 주세요'); return true; }
     var cbase = location.href.split('#')[0].split('?')[0];
-    var curl = cbase + '?share=' + encodeURIComponent(cpl._shareToken);
+    var curl = cbase + '?share=' + encodeURIComponent(cpl._shareToken) + shareQuerySuffix(cpl);
     document.body.dataset.lastShare = curl;
     copyText(curl).then(function(ok){
       if(ok) toast('실시간 공유 링크를 복사했어요 · 학부모 화면은 항상 최신 내용으로 열려요');
@@ -4874,6 +5356,7 @@ function cloudClick(e, el, a, id){
 function applyCloudShare(d){
   if(!d || !d.player) return false;
   var q = d.player, t = d.team || {};
+  var shFlags = d.privacy ? normalizeShareOptions(d.privacy) : null;
   var stats = {};
   var st = q.stats || {};
   ST.forEach(function(pair){ stats[pair[0]] = numOr(st[pair[0]], 0); });
@@ -4922,7 +5405,8 @@ function applyCloudShare(d){
   var notices = (d.notices || []).map(function(n, i){ return { id: 'sn' + i, date: dateStr(n.date), text: n.text || '' }; });
   SNAP = {
     player: pl,
-    team: { id: 'shared', name: t.name || 'Team Link', age: t.age_group || '', area: t.region || '', coach: t.coach_name || '', kit: t.color || 'emerald', notices: notices, events: evs, players: [pl], staff: [] }
+    team: { id: 'shared', name: t.name || 'Team Link', age: t.age_group || '', area: t.region || '', coach: t.coach_name || '', kit: t.color || 'emerald', notices: notices, events: evs, players: [pl], staff: [] },
+    flags: shFlags
   };
   return true;
 }
@@ -4934,6 +5418,8 @@ function cloudLoadShare(first){
     var data = r && r.data;
     if(Array.isArray(data)) data = data[0] || null;
     if(!data){ SNAP = { player: null, team: EMPTY_TEAM }; UI.missing = true; UI.mode = 'player'; render(); return; }
+    /* 서버 RPC 가 아직 구버전(v1)이면 화면에서 안전하게 가린다 (이름 가림·사진 비공개 등) */
+    if(!(data && data.v >= 2)) data = redactSharePayload(data, CLOUD.shareLinkOpts || defaultShareOptions());
     var applied = applyCloudShare(data);
     if(!applied){ SNAP = { player: null, team: EMPTY_TEAM }; UI.missing = true; } else { UI.missing = false; }
     UI.mode = 'player'; UI.previewId = 'shared';
@@ -4958,6 +5444,7 @@ function initCloud(){
   var shareTok = qs.get('share');
   if(shareTok){
     CLOUD.shareMode = true; CLOUD.shareToken = shareTok;
+    CLOUD.shareLinkOpts = qs.get('o') ? shareOptsFromFlags(qs.get('o')) : defaultShareOptions();
     UI.mode = 'player'; S = { teams: [], activeTeamId: '' }; SNAP = null; UI.missing = false;
     CLOUD.shareLoading = true;
     render();
